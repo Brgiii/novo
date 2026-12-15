@@ -1,0 +1,13 @@
+# animation kit: installed by `bash .claude/kit/setup.sh`, not committed
+.claude/kit/node_modules/
+.claude/kit/vendor/
+.claude/kit/models/
+.claude/kit/.venv/
+.claude/skills/stick-figure/engine/template/seg/
+.claude/skills/stick-figure/engine/template/stills/
+.claude/skills/stick-figure/engine/template/silent.mp4
+__pycache__/
+.work/
+*.snaps/
+.env
+.DS_Store
