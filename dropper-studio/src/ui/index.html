@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dropper trka</title>
+<meta name="claude:search" content="Program koji od Minecraft dropper mape i 2 do 5 likova napravi trku kroz nivoe i sam vodi kameru. Ubaciš mapu (.mcworld ili .mcstructure) i addone s likovima, izabereš poredak na cilju, a program pokaže 3D pregled i izveze vertikalni MP4 za Shorts i TikTok. Sličan je video editoru s pregledom na desnoj strani.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<!--CSS-->
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Dropper trka</h1>
+    <p>Ubaci mapu i likove, izaberi ko pobjeđuje, a program napravi trku, kameru i gotov video.</p>
+  </div>
+</header>
+<main class="wrap grid">
+  <section class="side" aria-label="Postavke">
+    <article class="card" id="c-map">
+      <h2><span class="n">1</span> Mapa</h2>
+      <label class="drop" id="drop-map">
+        <input type="file" id="f-map" multiple accept=".mcworld,.mcstructure,.zip">
+        <b>Ubaci mapu</b>
+        <span>.mcworld, .mcstructure ili .zip sa svijetom</span>
+      </label>
+      <p class="status" id="map-status">Učitana je demo mapa s 3 nivoa.</p>
+      <ol class="levels" id="levels"></ol>
+      <details class="more">
+        <summary>Dodaj nivo ručno</summary>
+        <p class="hint">Stani u igri na mjesto skoka i upiši koordinate (vidiš ih kad uključiš „Show Coordinates”).</p>
+        <div class="row3">
+          <label>X <input type="number" id="add-x" step="0.5"></label>
+          <label>Y <input type="number" id="add-y" step="1"></label>
+          <label>Z <input type="number" id="add-z" step="0.5"></label>
+        </div>
+        <button type="button" class="ghost" id="add-level">Dodaj nivo</button>
+      </details>
+      <details class="more">
+        <summary>Teksture blokova (nije obavezno)</summary>
+        <p class="hint">Bez ovoga program sam oboji blokove. Za pravi Minecraft izgled ubaci resource pack, npr. službeni „Vanilla Resource Pack” (Mojang ga objavljuje na GitHubu kao <i>bedrock-samples</i>) ili bilo koji texture pack.</p>
+        <label class="drop small" id="drop-tex">
+          <input type="file" id="f-tex" multiple accept=".mcpack,.zip">
+          <b>Ubaci texture pack</b>
+          <span id="tex-status">.mcpack ili .zip</span>
+        </label>
+      </details>
+    </article>
+
+    <article class="card" id="c-chars">
+      <h2><span class="n">2</span> Likovi <small id="char-count"></small></h2>
+      <label class="drop" id="drop-chars">
+        <input type="file" id="f-chars" multiple accept=".mcpack,.mcaddon,.zip,.json,.png,.tga">
+        <b>Ubaci addon s likovima</b>
+        <span>.mcpack, .mcaddon, .zip ili skin (.png)</span>
+      </label>
+      <p class="status" id="chars-status">Ugrađeni likovi su uvijek tu. Likovi iz tvojih addona pojave se u listi „Model”.</p>
+      <div id="racers"></div>
+      <button type="button" class="ghost" id="add-racer">+ Dodaj lika</button>
+    </article>
+
+    <article class="card" id="c-race">
+      <h2><span class="n">3</span> Trka</h2>
+      <div class="field">
+        <span class="lab">Poredak na cilju</span>
+        <ol class="places" id="places"></ol>
+      </div>
+      <div class="field">
+        <span class="lab">Koliko padova</span>
+        <div class="seg" id="drama" role="radiogroup">
+          <button type="button" data-v="0">Malo</button>
+          <button type="button" data-v="1" class="on">Normalno</button>
+          <button type="button" data-v="2">Puno</button>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="photo"> Tijesan finiš (pobjednik za dlaku)</label>
+      <label class="check"><input type="checkbox" id="slowmo" checked> Usporeni snimci padova i finiša</label>
+      <div class="actions">
+        <button type="button" class="primary" id="go">Napravi trku</button>
+        <button type="button" class="ghost" id="reroll" title="Isti poredak, druga trka">Druga verzija</button>
+      </div>
+      <div class="progress" id="race-progress" hidden><i></i><span></span></div>
+      <p class="status" id="race-status"></p>
+    </article>
+
+    <article class="card" id="c-video">
+      <h2><span class="n">4</span> Video</h2>
+      <div class="checks">
+        <label class="check"><input type="checkbox" id="o-names" checked> Imena iznad glava</label>
+        <label class="check"><input type="checkbox" id="o-countdown" checked> Odbrojavanje 3, 2, 1</label>
+        <label class="check"><input type="checkbox" id="o-standings"> Tabela s poretkom</label>
+        <label class="check"><input type="checkbox" id="o-level"> Broj nivoa</label>
+        <label class="check"><input type="checkbox" id="o-winner" checked> Natpis pobjednika</label>
+        <label class="check"><input type="checkbox" id="o-sound" checked> Zvučni efekti</label>
+      </div>
+      <details class="more">
+        <summary>Tekstovi u videu</summary>
+        <div class="row3">
+          <label>Start <input type="text" id="t-go" value="GO!" maxlength="16"></label>
+          <label>Pobjednik <input type="text" id="t-win" value="WINNER!" maxlength="20"></label>
+          <label>Nivo <input type="text" id="t-level" value="LEVEL" maxlength="12"></label>
+        </div>
+      </details>
+      <div class="row2">
+        <label>Kvalitet
+          <select id="res"><option value="1080">1080 × 1920</option><option value="720">720 × 1280</option></select>
+        </label>
+        <label>Sličica u sekundi
+          <select id="fps"><option value="30">30</option><option value="60">60</option></select>
+        </label>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" id="export">Izvezi MP4</button>
+        <button type="button" class="ghost" id="cancel" hidden>Prekini</button>
+        <button type="button" class="primary save" id="save" hidden>Sačuvaj video</button>
+      </div>
+      <div class="progress" id="exp-progress" hidden><i></i><span></span></div>
+      <p class="status" id="exp-status"></p>
+    </article>
+  </section>
+
+  <section class="stage" aria-label="Pregled">
+    <div class="screen" id="screen">
+      <canvas id="view"></canvas>
+      <canvas id="hud"></canvas>
+      <div class="busy" id="busy" hidden><span></span></div>
+    </div>
+    <div class="transport">
+      <button type="button" id="play" aria-label="Pusti">▶</button>
+      <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Vrijeme">
+      <span id="clock">0:00 / 0:00</span>
+    </div>
+    <p class="shot" id="shot"></p>
+  </section>
+</main>
+<!--APP-->
+</body>
+</html>

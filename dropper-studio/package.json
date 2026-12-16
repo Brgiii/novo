@@ -1,0 +1,15 @@
+{
+  "name": "dropper-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test/plan.test.mjs && node test/import.test.mjs && node test/race.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "mp4-muxer": "^5.2.2",
+    "three": "^0.187.0"
+  }
+}
