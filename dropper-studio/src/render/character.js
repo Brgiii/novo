@@ -102,7 +102,7 @@ export function buildCharacter(geo, image, opts = {}) {
     o.userData.pivot = bone.pivot ?? [0, 0, 0];
     const r = bone.rotation ?? [0, 0, 0];
     o.rotation.order = "ZYX";
-    o.rotation.set(r[0] * DEG, -r[1] * DEG, -r[2] * DEG);
+    o.rotation.set(-r[0] * DEG, -r[1] * DEG, r[2] * DEG);
     o.userData.bind = o.rotation.clone();
     byName.set(bone.name, { obj: o, bone });
   }
@@ -127,7 +127,7 @@ export function buildCharacter(geo, image, opts = {}) {
         const holder = new THREE.Group();
         holder.position.set(-cp[0] + p[0], cp[1] - p[1], cp[2] - p[2]);
         holder.rotation.order = "ZYX";
-        holder.rotation.set(cube.rotation[0] * DEG, -cube.rotation[1] * DEG, -cube.rotation[2] * DEG);
+        holder.rotation.set(-cube.rotation[0] * DEG, -cube.rotation[1] * DEG, cube.rotation[2] * DEG);
         mesh.position.set(cp[0], -cp[1], -cp[2]);
         holder.add(mesh);
         obj.add(holder);
