@@ -17,11 +17,16 @@ const anims = JSON.parse(fs.readFileSync(path.join(RP, "animations/cirazok.anima
   page.on("pageerror", (e) => console.error("pageerror", e.message));
   await page.setContent("<html><body style='margin:0'></body></html>");
   await page.addScriptTag({ path: path.join(__dirname, "dist/page.js") });
+  const geoOf = (c) => {
+    if (!c.geoFile) return JSON.parse(fs.readFileSync(path.join(RP, `models/entity/cirazok/${c.key}.geo.json`), "utf8"))["minecraft:geometry"][0];
+    const all = JSON.parse(fs.readFileSync(c.geoFile, "utf8"))["minecraft:geometry"];
+    return all.find((g) => g.description.identifier === c.geoId);
+  };
   const chars = spec.chars.map((c) => ({
     ...c,
-    geo: JSON.parse(fs.readFileSync(path.join(RP, `models/entity/cirazok/${c.key}.geo.json`), "utf8"))["minecraft:geometry"][0],
-    texture: "data:image/png;base64," + fs.readFileSync(path.join(RP, `textures/entity/cirazok/${c.key}.png`)).toString("base64"),
-    anim: anims[`animation.cirazok.${c.anim}`],
+    geo: geoOf(c),
+    texture: "data:image/png;base64," + fs.readFileSync(c.texFile ?? path.join(RP, `textures/entity/cirazok/${c.key}.png`)).toString("base64"),
+    anim: c.animFile ? JSON.parse(fs.readFileSync(c.animFile, "utf8")).animations[c.anim] : anims[`animation.cirazok.${c.anim}`],
   }));
   await page.evaluate((s) => window.setup(s), { chars, width: spec.width, height: spec.height, cam: spec.cam, sky: spec.sky });
   const n = Math.round(spec.seconds * spec.fps);

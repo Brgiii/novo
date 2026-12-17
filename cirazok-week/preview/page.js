@@ -36,7 +36,8 @@ function prep(anim) {
   for (const [bone, chans] of Object.entries(anim.bones ?? {})) {
     out[bone] = {};
     for (const [ch, keys] of Object.entries(chans)) {
-      if (Array.isArray(keys)) { out[bone][ch] = [[0, keys]]; continue; }
+      if (typeof keys === "number") { out[bone][ch] = [[0, [keys, keys, keys]]]; continue; }
+      if (Array.isArray(keys)) { out[bone][ch] = [[0, keys.map((v) => (typeof v === "number" ? v : 1))]]; continue; }
       out[bone][ch] = Object.entries(keys).map(([t, v]) => [parseFloat(t), v.post ?? v]).sort((a, b) => a[0] - b[0]);
     }
   }
@@ -65,7 +66,7 @@ window.setup = async ({ chars, width, height, cam, sky }) => {
   camera.lookAt(new THREE.Vector3(...cam.look));
   for (const c of chars) {
     const img = await loadImage(c.texture);
-    const ch = buildCharacter({ tw: 128, th: 128, bones: c.geo.bones }, img, {});
+    const ch = buildCharacter({ tw: c.geo.description?.texture_width ?? 128, th: c.geo.description?.texture_height ?? 128, bones: c.geo.bones }, img, {});
     ch.root.position.set(...c.at);
     scene.add(ch.root);
     const bones = {};
@@ -86,6 +87,8 @@ window.frame = (t) => {
       const p = ch?.position ? sample(ch.position, at) : [0, 0, 0];
       b.o.rotation.set(b.bind.x - r[0] * DEG, b.bind.y - r[1] * DEG, b.bind.z + r[2] * DEG);
       b.o.position.set(b.pos.x - p[0], b.pos.y + p[1], b.pos.z + p[2]);
+      const sc = ch?.scale ? sample(ch.scale, at) : [1, 1, 1];
+      b.o.scale.set(sc[0], sc[1], sc[2]);
     }
   }
   renderer.render(scene, camera);

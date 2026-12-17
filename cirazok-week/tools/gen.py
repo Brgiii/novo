@@ -410,7 +410,7 @@ def functions():
     # placing the anchor: 6.5 blocks in front of the player, who is turned to face south
     fn("cz/here", [
         "kill @e[type=cirazok:anchor]",
-        "tp @s ~ ~ ~ 0 5",
+        "teleport @s ~ ~ ~ 0 5",
         "execute at @s align xyz positioned ~0.5 ~ ~6.5 run summon cirazok:anchor ~ ~ ~",
         'tellraw @s {"rawtext":[{"text":"§aSidro postavljeno 6 blokova ispred tebe. §7Sad cz/v/... ili cz/spawn/duo"}]}',
     ])
@@ -418,23 +418,27 @@ def functions():
         fn(f"cz/stage/_{name}", builder())
         fn(f"cz/stage/{name}", [
             "function cz/here",
-            f"{AT} run function cz/stage/_{name}",
-            "function cz/spawn/duo" if name != "arena" else "function cz/tour/spawn",
+            f"{AT} function cz/stage/_{name}",
+            None if name != "arena" else "function cz/tour/spawn",
+            "function cz/pov" if name != "arena" else None,
             f'tellraw @s {{"rawtext":[{{"text":"§aBina {name} je gotova."}}]}}',
         ])
     fn("cz/stage/here", ["function cz/here", "function cz/spawn/duo"])
+    # first-person bucket videos: stand in the middle of the stage, looking at the back wall
+    fn("cz/pov", ["execute at @e[type=cirazok:anchor] run teleport @s ~ ~ ~-1.2 0 8", "hud @s hide all"])
+    fn("cz/pov_off", ["hud @s reset all"])
     fn("cz/stage/_clear", stage_clear())
-    fn("cz/stage/clear", [f"{AT} run function cz/stage/_clear", f"kill {ALL}", "kill @e[type=cirazok:anchor]", "function cz/cam/clear"])
+    fn("cz/stage/clear", [f"{AT} function cz/stage/_clear", f"kill {ALL}", "kill @e[type=cirazok:anchor]", "function cz/cam/clear"])
 
     # spawning
     fn("cz/spawn/duo", [
         f"kill {ALL}",
-        f"{AT} run summon cirazok:baby ~0.75 ~ ~ 180 0",
-        f"{AT} run summon cirazok:grandma ~-0.75 ~ ~ 180 0",
+        f"{AT} summon cirazok:baby ~0.75 ~ ~ 180 0",
+        f"{AT} summon cirazok:grandma ~-0.75 ~ ~ 180 0",
         "function cz/dance/idle",
     ])
-    fn("cz/spawn/grandpa", [f"{AT} run summon cirazok:grandpa ~ ~ ~1.2 180 0", "function cz/dance/idle"])
-    fn("cz/spawn/snowman", [f"{AT} run summon cirazok:snowman ~2.2 ~ ~0.8 180 0", "function cz/dance/idle"])
+    fn("cz/spawn/grandpa", [f"{AT} summon cirazok:grandpa ~ ~ ~1.2 180 0", "function cz/dance/idle"])
+    fn("cz/spawn/snowman", [f"{AT} summon cirazok:snowman ~2.2 ~ ~0.8 180 0", "function cz/dance/idle"])
 
     # hats and tempo
     fn("cz/hat/on", [f"event entity {ALL} cirazok:hat_on"])
@@ -503,8 +507,8 @@ def tournament():
     fn("cz/tour/spawn", [
         f"kill {ALL}",
         "tag @e remove cz_f",
-    ] + [f"{AT} run summon cirazok:{who} ~{x} ~ ~ 180 0" for x, who, _, _ in PODIUMS] + [
-        f"{AT} run setblock ~{x} ~-1 ~ {block}" for x, _, block, _ in PODIUMS
+    ] + [f"{AT} summon cirazok:{who} ~{x} ~ ~ 180 0" for x, who, _, _ in PODIUMS] + [
+        f"{AT} setblock ~{x} ~-1 ~ {block}" for x, _, block, _ in PODIUMS
     ] + [
         f"tag {ALL} add cz_f",
         "function cz/hat/on",
@@ -640,6 +644,8 @@ def build():
     # functions
     functions()
     for name, lines in FUNCS.items():
+        for l in lines:
+            assert " run run " not in l and "  " not in l, (name, l)
         write(os.path.join(BP, "functions", name + ".mcfunction"), "\n".join(lines) + "\n")
 
     # icons
@@ -655,6 +661,9 @@ def build():
                 for f in sorted(files):
                     p = os.path.join(dp, f)
                     z.write(p, os.path.relpath(p, BUILD))
+    import hands
+    packs = hands.build(BUILD, DIST, os.path.join(RP, "pack_icon.png"))
+    print(f"bucket packs: {len(packs)}")
     n_cmd = sum(len(v) for v in FUNCS.values())
     print(f"built {out} ({os.path.getsize(out) // 1024} KiB), {len(FUNCS)} functions, {n_cmd} commands, {len(anims)} animations")
 
