@@ -14,6 +14,7 @@ STVORI NPC-a (pojavi se 2 bloka ispred tebe, okrenut prema tebi)
   /function npc/elf            -> Elf
   /function npc/gingerbread    -> Gingerbread
   /function npc/snowman        -> Snowman
+  /function npc/notch          -> Notch
   /function npc/custom1        -> Custom 1
   /function npc/custom2        -> Custom 2
   /function npc/custom3        -> Custom 3
@@ -54,4 +55,4 @@ SVOJ SKIN (npr. skin skinut s NameMC):
      (isto ime fajla!). Zatim zip preimenuj nazad u .mcaddon i uvezi ponovo.
   3. U igri: /function npc/custom1
 
-IMENA SKINOVA: grandma, baby, grandpa, gangnam_boy, gangnam_girl, herobrine, santa, elf, gingerbread, snowman, custom1, custom2, custom3, custom4
+IMENA SKINOVA: grandma, baby, grandpa, gangnam_boy, gangnam_girl, herobrine, santa, elf, gingerbread, snowman, notch, custom1, custom2, custom3, custom4

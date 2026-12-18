@@ -294,11 +294,21 @@ def sk_custom(n):
     return s
 
 
+class _FileSkin:
+    def __init__(self, img): self.img = img
+
+
+def sk_file(name):
+    from PIL import Image
+    return _FileSkin(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "skins", name)).convert("RGBA"))
+
+
 SKINS = [  # (name in commands, display name, painter)
     ("grandma", "Grandma", sk_grandma), ("baby", "Baby", sk_baby), ("grandpa", "Grandpa", sk_grandpa),
     ("gangnam_boy", "Gangnam Boy", sk_gangnam_boy), ("gangnam_girl", "Gangnam Girl", sk_gangnam_girl),
     ("herobrine", "Herobrine", sk_herobrine), ("santa", "Santa", sk_santa), ("elf", "Elf", sk_elf),
     ("gingerbread", "Gingerbread", sk_gingerbread), ("snowman", "Snowman", sk_snowman),
+    ("notch", "Notch", lambda: sk_file("notch.png")),
     ("custom1", "Custom 1", lambda: sk_custom(1)), ("custom2", "Custom 2", lambda: sk_custom(2)),
     ("custom3", "Custom 3", lambda: sk_custom(3)), ("custom4", "Custom 4", lambda: sk_custom(4)),
 ]
