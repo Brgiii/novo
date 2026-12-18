@@ -1,0 +1,21 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:transparent}</style></head><body>
+<canvas id="c" width="1080" height="1440"></canvas>
+<script>
+// 3:4 split-screen divider: red line across the middle, VS in a circle
+window.ready = (async () => {
+  await document.fonts.load("700 80px Silkscreen"); await document.fonts.ready;
+  const c = document.getElementById("c"), x = c.getContext("2d"), cy = 720, cx = 540, R = 92;
+  x.fillStyle = "#000"; x.fillRect(0, cy - 13, 1080, 26);
+  x.fillStyle = "#e8262b"; x.fillRect(0, cy - 7, 1080, 14);
+  x.beginPath(); x.arc(cx, cy, R + 9, 0, 7); x.fillStyle = "#000"; x.fill();
+  x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fillStyle = "#e8262b"; x.fill();
+  x.beginPath(); x.arc(cx, cy, R - 14, 0, 7); x.lineWidth = 6; x.strokeStyle = "#ff8a80"; x.stroke();
+  x.font = "700 82px Silkscreen"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillStyle = "#000"; x.fillText("VS", cx + 6, cy + 10);
+  x.lineWidth = 14; x.lineJoin = "miter"; x.strokeStyle = "#000"; x.strokeText("VS", cx, cy + 4);
+  x.fillStyle = "#fff"; x.fillText("VS", cx, cy + 4);
+  return c.toDataURL("image/png");
+})();
+</script></body></html>

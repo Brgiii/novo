@@ -38,6 +38,7 @@ VIDEOS = [
     ("4_gangnam", "Gangnam", "gangnam", "gangnam", 132, False),
     ("5_huss_fail", "Grandma tries HUSS HUSS", "huss2", "huss_fail", 120, False),
     ("6_trend_master", "Trend - mastered", "trend_master", "trend_master", 120, True),
+    ("7_dropper", "Dropper - panika dok padaju", "panic", "panic", 120, False),
 ]
 
 # the old Huss characters are the same height; make the Baby clearly smaller than Grandma
