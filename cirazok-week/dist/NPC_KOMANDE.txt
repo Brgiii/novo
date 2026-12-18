@@ -1,0 +1,57 @@
+CIRAZOK NPC - KOMANDE
+=====================
+Svijet: Cheats ON, dodaj behavior pack 'Cirazok NPC BP' (resource pack dode sam).
+Komande pises u chat. Sve komande osim stvaranja rade na NPC-u koji ti je NAJBLIZI.
+
+STVORI NPC-a (pojavi se 2 bloka ispred tebe, okrenut prema tebi)
+  /function npc/grandma        -> Grandma
+  /function npc/baby           -> Baby
+  /function npc/grandpa        -> Grandpa
+  /function npc/gangnam_boy    -> Gangnam Boy
+  /function npc/gangnam_girl   -> Gangnam Girl
+  /function npc/herobrine      -> Herobrine
+  /function npc/santa          -> Santa
+  /function npc/elf            -> Elf
+  /function npc/gingerbread    -> Gingerbread
+  /function npc/snowman        -> Snowman
+  /function npc/custom1        -> Custom 1
+  /function npc/custom2        -> Custom 2
+  /function npc/custom3        -> Custom 3
+  /function npc/custom4        -> Custom 4
+
+PROMIJENI SKIN najblizem NPC-u:  /function npc/skin/<ime>   (npr. /function npc/skin/santa)
+
+POZE (najblizi NPC)                  SVI NPC-ovi odjednom
+  /function npc/stoji                  /function npc/svi/stoji
+  /function npc/sjedi                  /function npc/svi/sjedi
+  /function npc/pljesce                /function npc/svi/pljesce
+  /function npc/sjedi_pljesce          /function npc/svi/sjedi_pljesce
+  Sjedenje: NPC sjedne na blok na kojem stoji (pod, slab, stepenica).
+
+OKRETANJE PREMA TEBI
+  /function npc/gleda          -> najblizi se stalno okrece prema tebi
+  /function npc/ne_gleda       -> prestane
+  /function npc/svi/gledaju    /function npc/svi/ne_gledaju
+  /function npc/okreni         -> okrene se prema tebi samo jednom
+
+VELICINA (najblizi NPC)
+  /function npc/mini      (pola)
+  /function npc/normal
+  /function npc/veliki    (duplo)
+
+BRISANJE
+  /function npc/obrisi         -> najblizi
+  /function npc/svi/obrisi     -> svi NPC-ovi
+
+PRIMJER - publika koja sjedi i plješće i gleda u tebe:
+  stani gdje hoces NPC-a -> /function npc/gangnam_boy -> /function npc/sjedi_pljesce -> /function npc/gleda
+  ponovi za svakog. Na kraju: /function npc/svi/gledaju
+
+SVOJ SKIN (npr. skin skinut s NameMC):
+  1. Skin mora biti PNG 64x64 (klasicni, ne 'slim').
+  2. Posalji ga Claudeu, ili sam: preimenuj CirazokNPC.mcaddon u .zip, otvori
+     CirazokNPC_RP/textures/entity/cirazok_npc/ i zamijeni custom1.png (ili custom2-4) svojim skinom
+     (isto ime fajla!). Zatim zip preimenuj nazad u .mcaddon i uvezi ponovo.
+  3. U igri: /function npc/custom1
+
+IMENA SKINOVA: grandma, baby, grandpa, gangnam_boy, gangnam_girl, herobrine, santa, elf, gingerbread, snowman, custom1, custom2, custom3, custom4
