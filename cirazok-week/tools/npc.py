@@ -23,7 +23,7 @@ DIST = os.path.join(ROOT, "dist")
 BP = os.path.join(BUILD, "CirazokNPC_BP")
 RP = os.path.join(BUILD, "CirazokNPC_RP")
 NS = uuid.UUID("3c9e0a77-5b1d-4f62-8e3a-91d4c2f0b6a5")
-VERSION = [1, 0, 0]
+VERSION = [1, 0, 1]
 ID = "cirazok:npc"
 
 
@@ -432,7 +432,7 @@ def build():
         events[f"cirazok:size_{name}"] = {"add": {"component_groups": [f"cirazok:size_{name}"]},
                                           "remove": {"component_groups": others}}
     wj(os.path.join(BP, "entities/cirazok_npc.json"), {
-        "format_version": "1.26.10", "minecraft:entity": {
+        "format_version": "1.21.0", "minecraft:entity": {
             "description": {"identifier": ID, "is_spawnable": True, "is_summonable": True, "properties": {
                 "cirazok:skin": {"type": "int", "range": [0, len(SKINS) - 1], "default": 0, "client_sync": True},
                 "cirazok:pose": {"type": "int", "range": [0, len(POSES) - 1], "default": 0, "client_sync": True}}},
@@ -458,6 +458,8 @@ def build():
     for i, (k, disp, _) in enumerate(SKINS):
         F[f"npc/{k}"] = [f"execute at @s rotated ~ 0 run summon {ID} ^ ^ ^2 facing @s cirazok:skin_{k}"]
         F[f"npc/skin/{k}"] = [f"event entity {near} cirazok:skin_{k}"]
+    F["npc/gangnam"] = F["npc/gangnam_boy"]  # short names people type
+    F["npc/test"] = ["say Cirazok NPC pack radi!"]
     for bos, p in POSES:
         F[f"npc/{bos}"] = [f"event entity {near} cirazok:pose_{p}"]
         F[f"npc/svi/{bos}"] = [f"event entity @e[type={ID}] cirazok:pose_{p}"]
@@ -500,6 +502,8 @@ def write_notes():
     L.append("=====================")
     L.append("Svijet: Cheats ON, dodaj behavior pack 'Cirazok NPC BP' (resource pack dode sam).")
     L.append("Komande pises u chat. Sve komande osim stvaranja rade na NPC-u koji ti je NAJBLIZI.")
+    L.append("PROVJERA da li je pack upaljen:  /function npc/test   (u chatu pise 'Cirazok NPC pack radi!')")
+    L.append("Pazi: ime mora biti tacno kao u listi ispod (npr. gangnam_boy). /function npc/gangnam = Gangnam Boy.")
     L.append("")
     L.append("STVORI NPC-a (pojavi se 2 bloka ispred tebe, okrenut prema tebi)")
     for k, disp, _ in SKINS:

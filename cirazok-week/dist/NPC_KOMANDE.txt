@@ -2,6 +2,8 @@ CIRAZOK NPC - KOMANDE
 =====================
 Svijet: Cheats ON, dodaj behavior pack 'Cirazok NPC BP' (resource pack dode sam).
 Komande pises u chat. Sve komande osim stvaranja rade na NPC-u koji ti je NAJBLIZI.
+PROVJERA da li je pack upaljen:  /function npc/test   (u chatu pise 'Cirazok NPC pack radi!')
+Pazi: ime mora biti tacno kao u listi ispod (npr. gangnam_boy). /function npc/gangnam = Gangnam Boy.
 
 STVORI NPC-a (pojavi se 2 bloka ispred tebe, okrenut prema tebi)
   /function npc/grandma        -> Grandma
