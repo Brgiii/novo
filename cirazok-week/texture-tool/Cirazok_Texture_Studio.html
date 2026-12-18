@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cirazok Texture Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#23262b;--panel:#30343a;--line:#45494f;--ink:#f1f1ee;--mute:#a9adb3;--acc:#7bd34a;--red:#e2453c;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;min-height:100vh}
+header{padding:22px 24px 6px;max-width:1100px;margin:auto}
+h1{font:700 clamp(26px,4vw,40px)/1.05 Silkscreen,monospace;margin:0}
+header p{color:var(--mute);margin:6px 0 0}
+main{max-width:1100px;margin:auto;padding:16px 24px 40px;display:grid;gap:18px}
+#drop{border:3px dashed var(--line);background:#2a2d32;padding:26px;text-align:center;cursor:pointer;transition:.15s}
+#drop.on{border-color:var(--acc);background:#2f3a2a}
+#drop b{font:700 20px Silkscreen,monospace;display:block}
+#drop span{color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--panel);border:2px solid var(--line);padding:16px;display:grid;gap:12px}
+.card h2{font:700 20px Silkscreen,monospace;margin:0;display:flex;justify-content:space-between;align-items:center}
+.tag{font:600 12px Rubik;padding:3px 8px;background:#454a50;color:var(--mute)}
+.tag.set{background:var(--acc);color:#16220e}
+.scene{height:170px;display:grid;place-items:center;perspective:600px}
+.cube{width:100px;height:100px;position:relative;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(-38deg);animation:spin 9s linear infinite}
+@keyframes spin{to{transform:rotateX(-24deg) rotateY(322deg)}}
+@media(prefers-reduced-motion:reduce){.cube{animation:none}}
+.cube canvas{position:absolute;width:100px;height:100px;image-rendering:pixelated;backface-visibility:hidden}
+.f{transform:translateZ(50px)}.b{transform:rotateY(180deg) translateZ(50px)}.r{transform:rotateY(90deg) translateZ(50px)}
+.l{transform:rotateY(-90deg) translateZ(50px)}.t{transform:rotateX(90deg) translateZ(50px)}.d{transform:rotateX(-90deg) translateZ(50px)}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts label{display:flex;gap:6px;align-items:center;background:#3a3f45;padding:8px 10px;cursor:pointer;font-size:14px;min-height:40px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 15px Rubik;border:0;padding:11px 16px;min-height:44px;cursor:pointer;background:#4a5057;color:var(--ink)}
+button:hover{filter:brightness(1.15)}button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.go{background:var(--acc);color:#16220e;font:700 18px Silkscreen,monospace;padding:14px 22px}
+button.x{background:#5a3634}
+.bar{background:var(--panel);border:2px solid var(--line);padding:16px;display:flex;flex-wrap:wrap;gap:14px;align-items:end}
+.bar label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input[type=text]{font:16px Rubik;padding:10px;background:#1d2024;color:var(--ink);border:2px solid var(--line);min-width:220px}
+#msg{color:var(--acc);font-weight:600}
+dialog{background:var(--panel);color:var(--ink);border:2px solid var(--acc);padding:20px;max-width:480px;width:calc(100% - 32px)}
+dialog::backdrop{background:#000a}
+dialog h3{font:700 20px Silkscreen,monospace;margin:0 0 12px}
+dialog img{width:128px;height:128px;object-fit:cover;image-rendering:pixelated;display:block;margin:0 auto 14px;border:2px solid var(--line)}
+dialog .row button{flex:1 1 120px}
+details{background:var(--panel);border:2px solid var(--line);padding:14px 16px}
+summary{font:700 17px Silkscreen,monospace;cursor:pointer}
+details li{margin:6px 0}code{background:#1d2024;padding:1px 5px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header>
+  <h1>Cirazok Texture Studio</h1>
+  <p>Povuci sliku, izaberi blok, klikni „Napravi pack“. Blokovi koje ne promijeniš ostaju default.</p>
+</header>
+<main>
+  <div id="drop" tabindex="0" role="button">
+    <b>Povuci JPG / PNG ovdje</b>
+    <span>ili klikni da izabereš sliku (može i više odjednom)</span>
+    <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+  </div>
+
+  <div class="grid" id="cards"></div>
+
+  <div class="bar">
+    <label>Ime packa<input id="pname" type="text" value="Cirazok Blokovi"></label>
+    <div class="opts">
+      <label><input type="radio" name="fit" value="crop" checked> Izreži sredinu u kvadrat</label>
+      <label><input type="radio" name="fit" value="stretch"> Rastegni cijelu sliku</label>
+    </div>
+    <button class="go" id="make">Napravi pack</button>
+    <span id="msg" role="status"></span>
+  </div>
+
+  <details>
+    <summary>Kako ubaciti pack u Minecraft</summary>
+    <ol>
+      <li>Klikni <b>Napravi pack</b>. Fajl <code>Ime_packa.mcpack</code> ode u <b>Downloads</b>.</li>
+      <li>Dupli klik na taj fajl. Minecraft se sam otvori i napiše „Successfully imported“.</li>
+      <li>U Minecraftu: <b>Settings → Global Resources → My Packs</b> → klikni pack → <b>Activate</b>. Pomjeri ga <b>na vrh</b> liste (iznad ostalih packova).</li>
+      <li>Ili samo za jedan svijet: Edit svijeta → <b>Resource Packs</b> → Activate.</li>
+      <li>Ako napraviš novu verziju istog packa: u <b>Settings → Storage → Resource Packs</b> obriši staru, pa uvezi novu.</li>
+      <li>Ako dupli klik ne radi: preimenuj <code>.mcpack</code> u <code>.zip</code>, raspakuj ga u folder i stavi taj folder u<br>
+        <code>%appdata%\Minecraft Bedrock\Users\Shared\games\com.mojang\resource_packs</code><br>
+        (starije verzije igre: <code>%localappdata%\Packages\Microsoft.MinecraftUWP_8wekyb3d8bbwe\LocalState\games\com.mojang\resource_packs</code>).
+        Taj put zalijepi u adresnu traku File Explorera.</li>
+    </ol>
+  </details>
+</main>
+
+<dialog id="ask">
+  <h3>Koji blok mijenjaš?</h3>
+  <img id="askimg" alt="">
+  <div class="row" id="askbtns"></div>
+  <div class="row" style="margin-top:8px"><button class="x" id="askno">Preskoči ovu sliku</button></div>
+</dialog>
+
+<script>
+{
+const N = 128;
+const BLOCKS = [
+  {id: "dispenser", name: "Dispenser", modes: [["all", "Sve strane"], ["front", "Samo prednja strana"]]},
+  {id: "tnt", name: "TNT", modes: [["all", "Sve strane"], ["side", "Samo bočne strane"]]},
+  {id: "slime", name: "Slime block", modes: [["all", "Sve strane"]]},
+];
+const state = {}; // id -> {img: HTMLImageElement, mode}
+const $ = (s) => document.getElementById(s);
+
+// ---------- default look (own drawings, just for the preview) ----------
+function px(ctx, x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+function noiseFill(ctx, base, spread) {
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const v = ((x * 73 + y * 151 + x * y * 7) % 17) / 16 - 0.5;
+    const c = base.map((b) => Math.max(0, Math.min(255, b + v * spread)));
+    px(ctx, x, y, 1, 1, `rgb(${c})`);
+  }
+}
+const DEF = {
+  dispenser(ctx, face) {
+    noiseFill(ctx, [128, 128, 128], 40);
+    if (face === "front") { px(ctx, 5, 4, 6, 6, "#2a2a2a"); px(ctx, 6, 5, 4, 4, "#111"); px(ctx, 4, 11, 8, 1, "#555"); }
+    if (face === "top") { px(ctx, 2, 2, 12, 12, "#8a8a8a"); px(ctx, 4, 4, 8, 8, "#6c6c6c"); }
+  },
+  tnt(ctx, face) {
+    if (face === "top") { noiseFill(ctx, [200, 70, 60], 30); px(ctx, 7, 7, 2, 2, "#333"); return; }
+    noiseFill(ctx, [205, 58, 50], 30);
+    px(ctx, 0, 5, 16, 6, "#eee"); ctx.fillStyle = "#222"; ctx.font = "bold 6px monospace"; ctx.fillText("TNT", 3, 10);
+  },
+  slime(ctx) { noiseFill(ctx, [110, 190, 90], 30); px(ctx, 3, 3, 10, 10, "rgba(140,220,110,.9)"); },
+};
+
+function faceKind(id, faceName) {
+  if (faceName === "t" || faceName === "d") return "top";
+  return faceName === "f" ? "front" : "side";
+}
+function usesImage(id, mode, kind) {
+  if (mode === "all") return true;
+  if (id === "tnt") return kind !== "top";
+  if (id === "dispenser") return kind === "front";
+  return true;
+}
+
+// ---------- image -> 128x128 ----------
+function toSquare(img, fit) {
+  const c = document.createElement("canvas"); c.width = c.height = N;
+  const ctx = c.getContext("2d"); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+  const w = img.naturalWidth, h = img.naturalHeight;
+  if (fit === "stretch") ctx.drawImage(img, 0, 0, N, N);
+  else { const s = Math.min(w, h); ctx.drawImage(img, (w - s) / 2, (h - s) / 2, s, s, 0, 0, N, N); }
+  return c;
+}
+const fit = () => document.querySelector("input[name=fit]:checked").value;
+
+// ---------- cards ----------
+function render() {
+  $("cards").innerHTML = BLOCKS.map((b) => {
+    const s = state[b.id];
+    const modes = b.modes.length > 1 ? `<div class="opts">${b.modes.map(([m, t]) =>
+      `<label><input type="radio" name="m_${b.id}" value="${m}" ${(s?.mode || "all") === m ? "checked" : ""}> ${t}</label>`).join("")}</div>` : "";
+    return `<section class="card" data-id="${b.id}">
+      <h2>${b.name}<span class="tag ${s ? "set" : ""}">${s ? "tvoja slika" : "default"}</span></h2>
+      <div class="scene"><div class="cube">${["f","b","r","l","t","d"].map((f) => `<canvas class="${f}" width="${N}" height="${N}"></canvas>`).join("")}</div></div>
+      ${modes}
+      <div class="row">${s ? `<button class="x" data-clear="${b.id}">Vrati default</button>` : `<button data-pick="${b.id}">Izaberi sliku…</button>`}</div>
+    </section>`;
+  }).join("");
+  for (const b of BLOCKS) drawCube(b.id);
+}
+function drawCube(id) {
+  const s = state[id], card = document.querySelector(`.card[data-id="${id}"]`);
+  const sq = s ? toSquare(s.img, fit()) : null;
+  for (const cv of card.querySelectorAll("canvas")) {
+    const ctx = cv.getContext("2d"), kind = faceKind(id, cv.className);
+    ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, N, N);
+    if (sq && usesImage(id, s.mode, kind)) ctx.drawImage(sq, 0, 0);
+    else { const t = document.createElement("canvas"); t.width = t.height = 16; DEF[id](t.getContext("2d"), kind); ctx.drawImage(t, 0, 0, N, N); }
+  }
+}
+
+// ---------- input ----------
+const queue = [];
+let pickFor = null;
+function loadFile(f) {
+  return new Promise((res, rej) => {
+    const img = new Image(); img.onload = () => res(img); img.onerror = rej; img.src = URL.createObjectURL(f);
+  });
+}
+async function addFiles(files) {
+  for (const f of files) if (/^image\//.test(f.type)) {
+    try { queue.push(await loadFile(f)); } catch { $("msg").textContent = "Ne mogu otvoriti " + f.name; }
+  }
+  next();
+}
+function next() {
+  if ($("ask").open || !queue.length) return;
+  const img = queue[0];
+  if (pickFor) { const id = pickFor; pickFor = null; queue.shift(); assign(id, img); next(); return; }
+  $("askimg").src = img.src;
+  $("askbtns").innerHTML = BLOCKS.map((b) => `<button data-to="${b.id}">${b.name}</button>`).join("");
+  $("ask").showModal();
+}
+function assign(id, img) { state[id] = {img, mode: state[id]?.mode || "all"}; render(); $("msg").textContent = ""; }
+
+$("askbtns").addEventListener("click", (e) => {
+  const id = e.target.dataset.to; if (!id) return;
+  const img = queue.shift(); $("ask").close(); assign(id, img); next();
+});
+$("askno").addEventListener("click", () => { queue.shift(); $("ask").close(); next(); });
+$("ask").addEventListener("cancel", () => { queue.shift(); setTimeout(next); });
+
+const drop = $("drop");
+drop.addEventListener("click", () => $("file").click());
+drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); } });
+$("file").addEventListener("change", (e) => { addFiles([...e.target.files]); e.target.value = ""; });
+for (const ev of ["dragenter", "dragover"]) document.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("on"); });
+document.addEventListener("dragleave", (e) => { if (!e.relatedTarget) drop.classList.remove("on"); });
+document.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("on"); addFiles([...e.dataTransfer.files]); });
+$("cards").addEventListener("click", (e) => {
+  const c = e.target.dataset.clear, p = e.target.dataset.pick;
+  if (c) { delete state[c]; render(); }
+  if (p) { pickFor = p; $("file").click(); }
+});
+$("cards").addEventListener("change", (e) => {
+  const m = e.target.name?.match(/^m_(.+)/); if (m && state[m[1]]) { state[m[1]].mode = e.target.value; drawCube(m[1]); }
+});
+document.addEventListener("change", (e) => { if (e.target.name === "fit") for (const b of BLOCKS) drawCube(b.id); });
+
+// ---------- zip (stored, no compression) ----------
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(d) { let c = 0xffffffff; for (let i = 0; i < d.length; i++) c = CRC[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function zip(files) { // [{name, data:Uint8Array}]
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = crc32(f.data), sz = f.data.length;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, 0, true); h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, sz, true); h.setUint32(22, sz, true);
+    h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), name, f.data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+    c.setUint16(12, 0, true); c.setUint16(14, 0x21, true); c.setUint32(16, crc, true); c.setUint32(20, sz, true); c.setUint32(24, sz, true);
+    c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), name);
+    off += 30 + name.length + sz;
+  }
+  const csize = central.reduce((a, b) => a + b.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, csize, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], {type: "application/zip"});
+}
+const pngBytes = (canvas) => new Promise((r) => canvas.toBlob(async (b) => r(new Uint8Array(await b.arrayBuffer())), "image/png"));
+const json = (o) => new TextEncoder().encode(JSON.stringify(o, null, 2));
+function uuid() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
+  const h = [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+function remembered(name) { // same pack name -> same uuid, higher version
+  let mem = {}; try { mem = JSON.parse(localStorage.getItem("cz_tex_packs") || "{}"); } catch {}
+  const m = mem[name] || {h: uuid(), m: uuid(), v: 0}; m.v++;
+  mem[name] = m; try { localStorage.setItem("cz_tex_packs", JSON.stringify(mem)); } catch {}
+  return m;
+}
+
+// vanilla texture keys (from vanilla blocks.json) for faces we leave alone
+const VAN = {
+  dispenser: {down: "dispenser_top", up: "dispenser_top", north: "dispenser_side", west: "dispenser_side", east: "dispenser_front_vertical", south: "dispenser_front_horizontal"},
+  dispenserCarried: {down: "dispenser_top", up: "dispenser_top", north: "dispenser_side", west: "dispenser_side", east: "dispenser_side", south: "dispenser_front_horizontal"},
+};
+
+async function build() {
+  const ids = Object.keys(state);
+  if (!ids.length) { $("msg").textContent = "Prvo ubaci bar jednu sliku."; return; }
+  const name = ($("pname").value.trim() || "Cirazok Blokovi").slice(0, 40);
+  const mem = remembered(name);
+  const files = [], blocks = {format_version: [1, 1, 0]}, terrain = {};
+  const add = async (path, cv) => files.push({name: path, data: await pngBytes(cv)});
+  for (const id of ids) {
+    const {img, mode} = state[id], sq = toSquare(img, fit()), key = "cz_" + id;
+    await add(`textures/blocks/${key}.png`, sq);
+    terrain[key] = {textures: `textures/blocks/${key}`};
+    if (id === "slime") {
+      blocks.slime = {sound: "slime", textures: key};
+      await add("textures/blocks/slime.png", sq);
+    } else if (id === "tnt") {
+      blocks.tnt = mode === "all" ? {sound: "grass", textures: key}
+        : {sound: "grass", textures: {up: "flattened_tnt_top", down: "flattened_tnt_bottom", side: key}};
+      await add("textures/blocks/tnt_side.png", sq);
+      if (mode === "all") { await add("textures/blocks/tnt_top.png", sq); await add("textures/blocks/tnt_bottom.png", sq); }
+    } else if (id === "dispenser") {
+      if (mode === "all") blocks.dispenser = {sound: "dispenser", textures: key, carried_textures: key};
+      else blocks.dispenser = {sound: "dispenser", textures: {...VAN.dispenser, south: key, east: key}, carried_textures: {...VAN.dispenserCarried, south: key}};
+      await add("textures/blocks/dispenser_front_horizontal.png", sq);
+      await add("textures/blocks/dispenser_front_vertical.png", sq);
+    }
+  }
+  // pack icon: the chosen images side by side
+  const icon = document.createElement("canvas"); icon.width = icon.height = N;
+  const ictx = icon.getContext("2d"); ictx.fillStyle = "#23262b"; ictx.fillRect(0, 0, N, N);
+  const w = N / ids.length; ids.forEach((id, i) => ictx.drawImage(toSquare(state[id].img, fit()), i * w + (w - w) / 2, (N - w) / 2, w, w));
+  files.push({name: "pack_icon.png", data: await pngBytes(icon)});
+  files.push({name: "blocks.json", data: json(blocks)});
+  files.push({name: "textures/terrain_texture.json", data: json({resource_pack_name: "vanilla", texture_name: "atlas.terrain", padding: 8, num_mip_levels: 4, texture_data: terrain})});
+  files.push({name: "manifest.json", data: json({
+    format_version: 2,
+    header: {name, description: "Napravljeno u Cirazok Texture Studio (verzija " + mem.v + ")", uuid: mem.h, version: [1, 0, mem.v], min_engine_version: [1, 20, 0]},
+    modules: [{type: "resources", uuid: mem.m, version: [1, 0, mem.v]}],
+  })});
+  files.sort((a, b) => (a.name === "manifest.json" ? -1 : b.name === "manifest.json" ? 1 : 0));
+  const blob = zip(files);
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = name.replace(/[^\w\- ]+/g, "").replace(/\s+/g, "_") + ".mcpack";
+  document.body.appendChild(a); a.click(); a.remove();
+  $("msg").textContent = `Gotovo: ${a.download} (verzija ${mem.v}) je u Downloads.`;
+}
+$("make").addEventListener("click", () => build().catch((e) => { $("msg").textContent = "Greška: " + e.message; }));
+
+render();
+}
+</script>
+</body>
+</html>
