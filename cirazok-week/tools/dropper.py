@@ -28,7 +28,7 @@ TOP = 300          # start platform
 SECTION = 38       # height of one level: falling this far onto a floor kills
 LEVELS = 5
 SPAWN = (0, TOP + 1, -15)
-VERSION = [1, 0, 0]
+VERSION = [1, 0, 1]
 NS = uuid.UUID("6f1c7d2e-3b4a-4c5d-9e8f-0a1b2c3d4e5f")
 
 
@@ -168,7 +168,6 @@ def setup_commands():
         "weather clear",
         f"setworldspawn {sx} {sy} {sz}",
         f"spawnpoint @a {sx} {sy} {sz}",
-        "tickingarea add circle 0 200 0 2 cz_dropper true",
     ]
 
 
@@ -178,27 +177,15 @@ def functions():
     for n, cmds in enumerate(steps, 1):
         F[f"dropper/_korak{n}"] = cmds
     nsteps = len(steps)
-    # building runs one step per tick once a player is in the world
-    F["dropper/_tick"] = [
-        "execute if entity @p unless block 0 319 0 barrier run function dropper/_prvi_put",
-        f"execute if entity @p if score #korak cz_drop matches 1..{nsteps} run function dropper/_gradi",
-    ]
-    F["dropper/_prvi_put"] = [
-        "setblock 0 319 0 barrier",
-        "scoreboard objectives add cz_drop dummy",
-        "scoreboard players set #korak cz_drop 1",
-    ] + setup_commands()
-    F["dropper/_gradi"] = [f"execute if score #korak cz_drop matches {n} run function dropper/_korak{n}" for n in range(1, nsteps + 1)] + [
-        "scoreboard players add #korak cz_drop 1",
-        f"execute if score #korak cz_drop matches {nsteps + 1} run function dropper/start",
-        f"execute if score #korak cz_drop matches {nsteps + 1} run say Dropper je spreman! Skoci u rupu.",
-    ]
     sx, sy, sz = SPAWN
-    F["dropper/izgradi"] = [
-        "scoreboard objectives add cz_drop dummy",
-        "scoreboard players set #korak cz_drop 1",
-        "setblock 0 319 0 barrier",
-    ] + setup_commands() + [f"teleport @s {sx} {sy} {sz} facing 0 {sy} 0", "say Gradim dropper..."]
+    # the whole build runs once the chunks round the tunnel are loaded (fills fail in unloaded chunks)
+    F["dropper/_sve"] = [f"function dropper/_korak{n}" for n in range(1, nsteps + 1)] + [
+        "function dropper/start", "say Dropper je spreman! Skoci u rupu."]
+    load = "schedule on_area_loaded add circle 0 200 0 2 dropper/_sve"
+    F["dropper/_tick"] = ["execute if entity @p unless block 0 319 0 barrier run function dropper/_prvi_put"]
+    F["dropper/_prvi_put"] = ["setblock 0 319 0 barrier"] + setup_commands() + [load]
+    F["dropper/izgradi"] = setup_commands() + [f"teleport @s {sx} {sy} {sz} facing 0 {sy} 0",
+                                               "say Gradim dropper, sacekaj par sekundi...", load]
     F["dropper/start"] = [f"teleport @a {sx} {sy} {sz} facing 0 {sy} 0", "effect @a instant_health 1 10 true"]
     F["dropper/pogled_dole"] = [f"teleport @s {sx} {sy} {sz} facing 0 {TOP - 60} 0"]
     F["dropper/spawn_ovdje"] = ["spawnpoint @s ~ ~ ~"]
@@ -326,8 +313,11 @@ Na dnu je trava i bazen - pogodi vodu i presao si.
 INSTALACIJA
   CirazokDropper.mcworld   -> dupli klik. Udji u svijet i SACEKAJ par sekundi:
                               mapa se sama izgradi i u chatu pise "Dropper je spreman!".
-  CirazokDropper_BP.mcpack -> isti dropper za neki tvoj svijet (Cheats ON, dodaj behavior pack,
-                              pa /function dropper/izgradi). Gradi se oko koordinata 0 0, visina 110-301.
+  CirazokDropper_BP.mcpack -> isti dropper za tvoj svijet: napravi Flat svijet, Cheats ON,
+                              Behavior Packs -> Cirazok Dropper -> Activate. Udji u svijet i ukucaj
+                              /function dropper/izgradi  -> teleportuje te na start (0 301 -15),
+                              za par sekundi se izgradi i pise "Dropper je spreman!".
+                              Gradi se oko koordinata 0 0, visina 110-301.
 
 KOMANDE
   /function dropper/start        -> vrati te na start (vrh), okrenut prema rupi

@@ -7,8 +7,11 @@ Na dnu je trava i bazen - pogodi vodu i presao si.
 INSTALACIJA
   CirazokDropper.mcworld   -> dupli klik. Udji u svijet i SACEKAJ par sekundi:
                               mapa se sama izgradi i u chatu pise "Dropper je spreman!".
-  CirazokDropper_BP.mcpack -> isti dropper za neki tvoj svijet (Cheats ON, dodaj behavior pack,
-                              pa /function dropper/izgradi). Gradi se oko koordinata 0 0, visina 110-301.
+  CirazokDropper_BP.mcpack -> isti dropper za tvoj svijet: napravi Flat svijet, Cheats ON,
+                              Behavior Packs -> Cirazok Dropper -> Activate. Udji u svijet i ukucaj
+                              /function dropper/izgradi  -> teleportuje te na start (0 301 -15),
+                              za par sekundi se izgradi i pise "Dropper je spreman!".
+                              Gradi se oko koordinata 0 0, visina 110-301.
 
 KOMANDE
   /function dropper/start        -> vrati te na start (vrh), okrenut prema rupi
