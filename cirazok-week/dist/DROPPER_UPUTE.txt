@@ -1,22 +1,27 @@
-CIRAZOK DROPPER - UPUTE
-=======================
-Mapa: sareni tunel u 5 nivoa. Svaki nivo ima pod sa jednom rupom - promasis rupu = umres.
-U sredini svakog nivoa je prepreka (sipke, pola poda, cep u sredini, krst, sipke).
-Na dnu je trava i bazen - pogodi vodu i presao si.
+CIRAZOK DROPPER v2 - UPUTE
+==========================
+Jedan dugi pad kroz sareni tunel:
+  1. sipke (iron bars, pa crvene staklene sipke preko njih) - provuci se izmedju
+  2. veliki sahovski disk - obidji ga kroz procjep na DESNOJ strani (gledano sa starta)
+     TRIK: uskoci u tunel kod zlatnih blokova na podu (desno od starta), jer kad padas
+     brzo jedva se pomjeras u stranu
+  3. pod sa malom rupom u sredini (bijeli rub)
+  4. pod sa velikom rupom
+  5. ljubicasti stakleni pod: SLETI NA SLIME/HONEY PODLOGU u sredini (sve ostalo = smrt),
+     pa sidji u malu rupu pored nje
+  6. trava i drvece na dnu - pogodi vodu
 
-INSTALACIJA
-  CirazokDropper.mcworld   -> dupli klik. Udji u svijet i SACEKAJ par sekundi:
-                              mapa se sama izgradi i u chatu pise "Dropper je spreman!".
-  CirazokDropper_BP.mcpack -> isti dropper za tvoj svijet: napravi Flat svijet, Cheats ON,
-                              Behavior Packs -> Cirazok Dropper -> Activate. Udji u svijet i ukucaj
-                              /function dropper/izgradi  -> teleportuje te na start (0 301 -15),
-                              za par sekundi se izgradi i pise "Dropper je spreman!".
-                              Gradi se oko koordinata 0 0, visina 110-301.
+INSTALACIJA (CirazokDropper_BP.mcpack)
+  1. Settings -> Storage: obrisi stari Cirazok Dropper (ako ga imas).
+  2. Dupli klik na CirazokDropper_BP.mcpack.
+  3. Novi Flat svijet, Cheats ON, Behavior Packs -> Cirazok Dropper -> Activate.
+  4. U svijetu: /function dropper/izgradi  -> za par sekundi pise "Dropper je spreman!"
+     Gradi se oko koordinata 0 0, visina 117-308. Start je na 0 301 -20.
 
 KOMANDE
-  /function dropper/start        -> vrati te na start (vrh), okrenut prema rupi
-  /function dropper/pogled_dole  -> start, ali gledas dole u tunel (dobro za prvi kadar)
-  /function dropper/nivo1 .. nivo5 -> teleport na pocetak tog nivoa (za vjezbu)
+  /function dropper/start        -> vrati te na start, okrenut prema rupi
+  /function dropper/pogled_dole  -> start, ali gledas dole u tunel (prvi kadar)
+  /function dropper/nivo1 .. nivo6 -> teleport iznad tog dijela (za vjezbu)
   /function dropper/izgradi      -> izgradi (ili popravi) dropper ponovo
   /function dropper/spawn_ovdje  -> poslije smrti se vracas tu gdje sada stojis
   /function dropper/spawn_start  -> poslije smrti se opet vracas na start
@@ -27,6 +32,6 @@ VEC UKLJUCENO
 
 SNIMANJE (Grandma vs Baby, 3:4 split screen)
   1. Global Resources: CZ7_dropper (ili CZ7_dropper_stari) iznad Huss 2 packa -> likovi panicno masu.
-  2. Snimak A: Grandma u ruci, umiri na 1. nivou vise puta.
+  2. Snimak A: Grandma u ruci, umire na sipkama na pocetku, vise puta.
   3. Snimak B: Baby u ruci, prodji sve do vode.
   4. CapCut: A gore, B dole, preko stavi VS_linija_3x4.png.

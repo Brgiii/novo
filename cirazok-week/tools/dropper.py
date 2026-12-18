@@ -22,13 +22,12 @@ ROOT = os.path.dirname(HERE)
 DIST = os.path.join(ROOT, "dist")
 BUILD = os.path.join(ROOT, "build", "dropper")
 
-R_IN = 11.5        # open radius of the tunnel
-R_OUT = 12.6       # outer radius of the wall
-TOP = 300          # start platform
-SECTION = 38       # height of one level: falling this far onto a floor kills
-LEVELS = 5
-SPAWN = (0, TOP + 1, -15)
-VERSION = [1, 0, 1]
+R_IN = 12.5        # open radius of the tunnel
+R_OUT = 13.6       # outer radius of the wall
+TOP = 300          # start arena floor
+ARENA = 24         # radius of the start arena
+SPAWN = (0, TOP + 1, -20)
+VERSION = [2, 0, 0]
 NS = uuid.UUID("6f1c7d2e-3b4a-4c5d-9e8f-0a1b2c3d4e5f")
 
 
@@ -40,29 +39,41 @@ def c(color):
     return f"{color}_concrete"
 
 
-# Each level: wall stripe colours, floor checker colours, ring round the hole, obstacle and its colour, hole centre.
-# A player falling at full speed only drifts about 2 blocks sideways per level, so every hole sits
-# close to the one above and each obstacle leaves that line open. Extra windows are decoys: they
-# lead onto the checker floor.
-LEVEL_SPECS = [
-    dict(walls=("light_blue", "white"), floor=("yellow", "blue"), ring="orange", obstacle="bars_x", ob=c("red"), hole=(3, 3)),
-    dict(walls=("magenta", "yellow"), floor=("lime", "purple"), ring="white", obstacle="windows", ob=c("orange"),
-         windows=[(3, 2), (-6, 0), (0, -7), (-3, 6)], hole=(2, 1)),
-    dict(walls=("orange", "cyan"), floor=("red", "white"), ring="black", obstacle="donut", ob=c("lime"), hole=(0, 0)),
-    dict(walls=("purple", "lime"), floor=("pink", "black"), ring="yellow", obstacle="windows", ob=c("light_blue"),
-         windows=[(0, -1), (6, 4), (-6, 4), (5, -6)], hole=(-1, -2)),
-    dict(walls=("blue", "pink"), floor=None, ring=None, obstacle="bars_z", ob=c("white"), hole=(0, -1)),
+# One continuous fall, top to bottom (y):
+#   300       start arena, hole in the middle
+#   300..262  part 1: two layers of bars (iron bars, then red glass panes across them)
+#   262..238  part 2: big checker disc off to one side, go round it through the gap
+#   238..215  part 3: floor with a small hole in the middle (white rim)
+#   215..185  part 4: floor with a big jagged hole
+#   185..165  part 5: glass floor, land on the slime/honey pad, walk to the small hole beside it
+#   165..120  part 6: grass at the bottom, land in the water
+# Wall colours per part (two-colour stripes). These are the ones to change for a new look.
+WALLS = [
+    (300, 262, ("blue", "light_blue")),
+    (262, 238, ("cyan", "white")),
+    (238, 215, ("lime", "green")),
+    (215, 200, ("magenta", "pink")),
+    (200, 185, ("yellow", "orange")),
+    (185, 165, ("red", "white")),
+    (165, 120, ("black", "gray")),
 ]
+# Falling fast you only drift 1-2 blocks sideways per part, so the way down lines up:
+# the gap beside the checker disc is on the -x side, and every hole below sits under it.
+HOLE3 = (-9, 0)       # small hole in part 3
+HOLE4 = (-7, 0)       # big jagged hole in part 4
+PAD = (-6, 0)         # slime/honey pad on the glass floor
+EXIT = (1, 0)         # small hole next to the pad
+POOL = EXIT           # water at the bottom, straight under the exit
 
 
-def disc_cells(r):
-    n = int(math.ceil(r))
-    return [(x, z) for x in range(-n, n + 1) for z in range(-n, n + 1) if x * x + z * z <= r * r]
+def disc_cells(r, cx=0, cz=0):
+    n = int(math.ceil(r)) + 1
+    return [(x, z) for x in range(cx - n, cx + n + 1) for z in range(cz - n, cz + n + 1)
+            if (x - cx) ** 2 + (z - cz) ** 2 <= r * r]
 
 
-def ring_cells(r0, r1):
-    n = int(math.ceil(r1))
-    return [(x, z) for x in range(-n, n + 1) for z in range(-n, n + 1) if r0 * r0 < x * x + z * z <= r1 * r1]
+def ring_cells(r0, r1, cx=0, cz=0):
+    return [(x, z) for x, z in disc_cells(r1, cx, cz) if (x - cx) ** 2 + (z - cz) ** 2 > r0 * r0]
 
 
 def row_runs(cells):
@@ -87,70 +98,131 @@ def fill_runs(cells, y, block):
     return [f"fill {x0} {y} {z} {x1} {y} {z} {block}" for x0, x1, z in row_runs(cells)]
 
 
-def level_commands(i, spec):
-    top = TOP - SECTION * i
-    floor_y = top - SECTION
-    mid = top - SECTION // 2
-    cmds = [f"# level {i + 1}: y {top} .. {floor_y}"]
-    # walls: 16 vertical stripes in two colours (looks like it spins when you turn while falling)
-    for x, z in ring_cells(R_IN, R_OUT):
-        sector = int((math.atan2(z, x) + math.pi) / (2 * math.pi) * 16) % 16
-        cmds.append(f"fill {x} {floor_y} {z} {x} {top} {z} {c(spec['walls'][sector % 2])}")
-    # obstacle in the middle of the level
-    inside = disc_cells(R_IN)
-    ob = spec["obstacle"]
-    if ob == "bars_x":
-        cells = [(x, z) for x, z in inside if z in (-7, -3, 1, 5)]
-    elif ob == "bars_z":
-        cells = [(x, z) for x, z in inside if x in (-6, -2, 2, 6)]
-    elif ob == "windows":
-        cells = [(x, z) for x, z in inside if all(math.hypot(x - wx, z - wz) > 2.3 for wx, wz in spec["windows"])]
-    elif ob == "donut":
-        cells = [(x, z) for x, z in inside if x * x + z * z > 5.5 * 5.5]
-    cmds += fill_runs(cells, mid, spec["ob"])
-    # invisible light so it is bright under every floor and obstacle
-    for y in range(floor_y + 3, top, 6):
-        for a in range(8):
-            ang = a * math.pi / 4 + (y % 12) * 0.2
-            cmds.append(f"setblock {round(9.5 * math.cos(ang))} {y} {round(9.5 * math.sin(ang))} light_block_15")
-    hx, hz = spec["hole"]
-    if spec["floor"]:
-        # checker floor with a round hole and a coloured ring round it
-        a, b = spec["floor"]
-        for x, z in inside:
-            d = math.hypot(x - hx, z - hz)
-            if d <= 2.2:
-                continue
-            block = c(spec["ring"]) if d <= 3.4 else c(a if (x + z) % 2 == 0 else b)
-            cmds.append(f"setblock {x} {floor_y} {z} {block}")
-        cmds += [f"setblock {x} {floor_y} {z} air" for x, z in inside if math.hypot(x - hx, z - hz) <= 2.2]
-    else:
-        # last level: grass with a water pool to land in
-        cmds += fill_runs(disc_cells(R_OUT), floor_y - 4, "stone")
-        for y in range(floor_y - 3, floor_y):
-            cmds += fill_runs(disc_cells(R_OUT), y, "dirt")
-        cmds += fill_runs(inside, floor_y, "grass_block")
-        for y in range(floor_y - 3, floor_y + 1):
-            cmds += fill_runs([(x, z) for x, z in inside if math.hypot(x - hx, z - hz) <= 4.2], y, "water")
-        for x, z in inside:
-            if 6.5 < math.hypot(x, z) < 10 and (x * 7 + z * 13) % 9 == 0:
-                cmds.append(f"setblock {x} {floor_y + 1} {z} {'poppy' if (x + z) % 2 else 'dandelion'}")
+def inside(r=R_IN):
+    return disc_cells(r)
+
+
+def walls_commands():
+    cmds = ["# tunnel walls: vertical stripes (look like they spin when you turn while falling)"]
+    for top, bottom, (a, b) in WALLS:
+        for x, z in ring_cells(R_IN, R_OUT):
+            sector = int((math.atan2(z, x) + math.pi) / (2 * math.pi) * 24) % 24
+            cmds.append(f"fill {x} {bottom} {z} {x} {top} {z} {c(a if sector % 2 else b)}")
+        for y in range(bottom + 3, top, 6):  # invisible light, it is dark under the floors
+            for k in range(8):
+                ang = k * math.pi / 4 + (y % 12) * 0.2
+                cmds.append(f"setblock {round(10.5 * math.cos(ang))} {y} {round(10.5 * math.sin(ang))} light_block_15")
+    return cmds
+
+
+def arena_commands():
+    cmds = ["# start arena"]
+    floor = [(x, z) for x, z in disc_cells(ARENA) if x * x + z * z > R_IN * R_IN]
+    for x0, x1, z in row_runs(floor):
+        for x in range(x0, x1 + 1):
+            h = (x * 31 + z * 17) % 7
+            block = "orange_concrete" if h < 4 else ("white_terracotta" if h < 6 else "light_blue_terracotta")
+            cmds.append(f"setblock {x} {TOP} {z} {block}")
+    # gold marks where to jump in: the way down is on the -x side (right of the start)
+    cmds.append(f"fill -16 {TOP} -1 -13 {TOP} 1 gold_block")
+    for x, z in ring_cells(ARENA, ARENA + 1.2):
+        block = "cyan_terracotta" if (x + z) % 3 else "blue_terracotta"
+        cmds.append(f"fill {x} {TOP} {z} {x} {TOP + 7} {z} {block}")
+    return cmds
+
+
+def part1_commands():
+    cmds = ["# part 1: bars"]
+    cmds += [f"fill {x0} 290 {z} {x1} 290 {z} iron_bars" for x0, x1, z in row_runs(inside()) if z % 2 == 0]
+    cols = {}
+    for x, z in inside():
+        if x % 2 == 0:
+            cols.setdefault(x, []).append(z)
+    cmds += [f"fill {x} 277 {min(zs)} {x} 277 {max(zs)} red_stained_glass_pane" for x, zs in sorted(cols.items())]
+    return cmds
+
+
+def part2_commands():
+    cmds = ["# part 2: checker disc off to one side - go round it"]
+    for x, z in disc_cells(10.5, 4, 0):
+        if x * x + z * z <= R_IN * R_IN:
+            cmds.append(f"setblock {x} 246 {z} {'lime_concrete' if (x + z) % 2 else 'red_concrete'}")
+    return cmds
+
+
+def part3_commands():
+    cmds = ["# part 3: floor with a small hole in the middle"]
+    cmds += fill_runs(ring_cells(8.5, R_IN), 215, "red_concrete")
+    cmds += fill_runs(disc_cells(8.5), 215, "orange_concrete")
+    hx, hz = HOLE3
+    cmds += [f"setblock {x} 215 {z} quartz_block" for x, z in ring_cells(1.6, 2.6, hx, hz)]
+    cmds += fill_runs(disc_cells(1.6, hx, hz), 215, "air")
+    return cmds
+
+
+def part4_commands():
+    cmds = ["# part 4: floor with a big jagged hole"]
+    hx, hz = HOLE4
+    cmds += fill_runs(inside(), 185, "pink_terracotta")
+    for x, z in ring_cells(4.6, 6.2, hx, hz):
+        if x * x + z * z > R_IN * R_IN:
+            continue
+        if (x + z) % 2 == 0:
+            cmds.append(f"setblock {x} 185 {z} quartz_block")
+            cmds.append(f"setblock {x} 186 {z} quartz_block")
+        else:
+            cmds.append(f"setblock {x} 185 {z} pink_terracotta")
+    cmds += fill_runs([(x, z) for x, z in disc_cells(4.6, hx, hz) if x * x + z * z <= R_IN * R_IN], 185, "air")
+    return cmds
+
+
+def part5_commands():
+    cmds = ["# part 5: glass floor with a slime/honey pad and a small exit hole"]
+    px, pz = PAD
+    ex, ez = EXIT
+    cmds += fill_runs(inside(), 165, "purple_stained_glass")
+    cmds += [f"setblock {x} 165 {z} white_concrete" for x, z in ring_cells(3.6, 4.4, px, pz)]
+    cmds += [f"setblock {x} 165 {z} slime" for x, z in ring_cells(2.6, 3.6, px, pz)]
+    cmds += [f"setblock {x} 165 {z} {'slime' if (x + z) % 2 else 'honey_block'}" for x, z in disc_cells(2.6, px, pz)]
+    cmds += [f"setblock {x} 165 {z} quartz_block" for x, z in ring_cells(1.1, 2.2, ex, ez)]
+    cmds += [f"setblock {x} 165 {z} air" for x, z in disc_cells(1.1, ex, ez)]
+    return cmds
+
+
+def part6_commands():
+    cmds = ["# part 6: grass, trees and a water pool at the bottom"]
+    bottom = 120
+    cmds += fill_runs(disc_cells(R_OUT), bottom - 3, "stone")
+    for y in (bottom - 2, bottom - 1):
+        cmds += fill_runs(disc_cells(R_OUT), y, "dirt")
+    cmds += fill_runs(inside(), bottom, "grass_block")
+    px, pz = POOL
+    for y in (bottom - 1, bottom):
+        cmds += [f"fill {px - 1} {y} {pz - 1} {px + 1} {y} {pz + 1} water"]
+    for k in range(7):  # small trees round the edge
+        ang = k * 2 * math.pi / 7 + 0.3
+        tx, tz = round(9 * math.cos(ang)), round(9 * math.sin(ang))
+        cmds.append(f"fill {tx - 1} {bottom + 3} {tz - 1} {tx + 1} {bottom + 4} {tz + 1} oak_leaves")
+        cmds.append(f"setblock {tx} {bottom + 5} {tz} oak_leaves")
+        cmds.append(f"fill {tx} {bottom + 1} {tz} {tx} {bottom + 3} {tz} oak_log")
+    for x, z in inside():
+        d = math.hypot(x - px, z - pz)
+        if 3 < d < 7 and (x * 7 + z * 13) % 11 == 0:
+            cmds.append(f"setblock {x} {bottom + 1} {z} {'poppy' if (x + z) % 2 else 'dandelion'}")
     return cmds
 
 
 def platform_commands():
-    cmds = ["# start platform"]
-    plat = [(x, z) for x, z in disc_cells(20) if x * x + z * z > R_IN * R_IN]
-    cmds += fill_runs(plat, TOP, "white_concrete")
-    cmds += fill_runs([(x, z) for x, z in ring_cells(19, 20.6)], TOP, "black_concrete")
-    # low colourful rim round the hole, open towards the spawn so you can walk in
-    cols = ["red", "orange", "yellow", "lime", "light_blue", "purple"]
-    for x, z in ring_cells(R_IN, R_OUT):
-        if z < -9 and abs(x) <= 2:
-            continue
-        sector = int((math.atan2(z, x) + math.pi) / (2 * math.pi) * 12) % 12
-        cmds.append(f"setblock {x} {TOP + 1} {z} {c(cols[sector % 6])}")
-    return cmds
+    return arena_commands()
+
+
+def build_steps():
+    return [arena_commands(), walls_commands(), part1_commands() + part2_commands(),
+            part3_commands() + part4_commands(), part5_commands(), part6_commands()]
+
+
+PRACTICE = [("nivo1", 0, TOP + 1), ("nivo2", -9, 260), ("nivo3", HOLE3[0], 236), ("nivo4", HOLE4[0], 212),
+            ("nivo5", PAD[0], 182), ("nivo6", EXIT[0], 162)]
 
 
 def setup_commands():
@@ -173,7 +245,7 @@ def setup_commands():
 
 def functions():
     F = {}
-    steps = [platform_commands()] + [level_commands(i, s) for i, s in enumerate(LEVEL_SPECS)]
+    steps = build_steps()
     for n, cmds in enumerate(steps, 1):
         F[f"dropper/_korak{n}"] = cmds
     nsteps = len(steps)
@@ -187,11 +259,11 @@ def functions():
     F["dropper/izgradi"] = setup_commands() + [f"teleport @s {sx} {sy} {sz} facing 0 {sy} 0",
                                                "say Gradim dropper, sacekaj par sekundi...", load]
     F["dropper/start"] = [f"teleport @a {sx} {sy} {sz} facing 0 {sy} 0", "effect @a instant_health 1 10 true"]
-    F["dropper/pogled_dole"] = [f"teleport @s {sx} {sy} {sz} facing 0 {TOP - 60} 0"]
+    F["dropper/pogled_dole"] = [f"teleport @s {sx} {sy} {sz} facing 0 {TOP - 40} 0"]
     F["dropper/spawn_ovdje"] = ["spawnpoint @s ~ ~ ~"]
     F["dropper/spawn_start"] = [f"spawnpoint @a {sx} {sy} {sz}"]
-    for i in range(1, LEVELS + 1):
-        F[f"dropper/nivo{i}"] = [f"teleport @s 0 {TOP - SECTION * (i - 1) - 1} 0 facing 0 0 0"]
+    for name, x, y in PRACTICE:
+        F[f"dropper/{name}"] = [f"teleport @s {x} {y} 0 facing {x} 0 0"]
     return F
 
 
@@ -224,7 +296,7 @@ def bp_files(F):
     files = {
         "manifest.json": json.dumps({
             "format_version": 2,
-            "header": {"name": "Cirazok Dropper", "description": "Sareni dropper u 5 nivoa. /function dropper/start",
+            "header": {"name": "Cirazok Dropper", "description": "Sareni dropper. /function dropper/izgradi",
                        "uuid": uid("bp"), "version": VERSION, "min_engine_version": [1, 21, 0]},
             "modules": [{"type": "data", "uuid": uid("bp-m"), "version": VERSION}],
         }, indent=2),
@@ -304,25 +376,30 @@ def write_zip(path, files):
             z.writestr(name, data)
 
 
-NOTES = """CIRAZOK DROPPER - UPUTE
-=======================
-Mapa: sareni tunel u 5 nivoa. Svaki nivo ima pod sa jednom rupom - promasis rupu = umres.
-U sredini svakog nivoa je prepreka (sipke, pola poda, cep u sredini, krst, sipke).
-Na dnu je trava i bazen - pogodi vodu i presao si.
+NOTES = """CIRAZOK DROPPER v2 - UPUTE
+==========================
+Jedan dugi pad kroz sareni tunel:
+  1. sipke (iron bars, pa crvene staklene sipke preko njih) - provuci se izmedju
+  2. veliki sahovski disk - obidji ga kroz procjep na DESNOJ strani (gledano sa starta)
+     TRIK: uskoci u tunel kod zlatnih blokova na podu (desno od starta), jer kad padas
+     brzo jedva se pomjeras u stranu
+  3. pod sa malom rupom u sredini (bijeli rub)
+  4. pod sa velikom rupom
+  5. ljubicasti stakleni pod: SLETI NA SLIME/HONEY PODLOGU u sredini (sve ostalo = smrt),
+     pa sidji u malu rupu pored nje
+  6. trava i drvece na dnu - pogodi vodu
 
-INSTALACIJA
-  CirazokDropper.mcworld   -> dupli klik. Udji u svijet i SACEKAJ par sekundi:
-                              mapa se sama izgradi i u chatu pise "Dropper je spreman!".
-  CirazokDropper_BP.mcpack -> isti dropper za tvoj svijet: napravi Flat svijet, Cheats ON,
-                              Behavior Packs -> Cirazok Dropper -> Activate. Udji u svijet i ukucaj
-                              /function dropper/izgradi  -> teleportuje te na start (0 301 -15),
-                              za par sekundi se izgradi i pise "Dropper je spreman!".
-                              Gradi se oko koordinata 0 0, visina 110-301.
+INSTALACIJA (CirazokDropper_BP.mcpack)
+  1. Settings -> Storage: obrisi stari Cirazok Dropper (ako ga imas).
+  2. Dupli klik na CirazokDropper_BP.mcpack.
+  3. Novi Flat svijet, Cheats ON, Behavior Packs -> Cirazok Dropper -> Activate.
+  4. U svijetu: /function dropper/izgradi  -> za par sekundi pise "Dropper je spreman!"
+     Gradi se oko koordinata 0 0, visina 117-308. Start je na 0 301 -20.
 
 KOMANDE
-  /function dropper/start        -> vrati te na start (vrh), okrenut prema rupi
-  /function dropper/pogled_dole  -> start, ali gledas dole u tunel (dobro za prvi kadar)
-  /function dropper/nivo1 .. nivo5 -> teleport na pocetak tog nivoa (za vjezbu)
+  /function dropper/start        -> vrati te na start, okrenut prema rupi
+  /function dropper/pogled_dole  -> start, ali gledas dole u tunel (prvi kadar)
+  /function dropper/nivo1 .. nivo6 -> teleport iznad tog dijela (za vjezbu)
   /function dropper/izgradi      -> izgradi (ili popravi) dropper ponovo
   /function dropper/spawn_ovdje  -> poslije smrti se vracas tu gdje sada stojis
   /function dropper/spawn_start  -> poslije smrti se opet vracas na start
@@ -333,7 +410,7 @@ VEC UKLJUCENO
 
 SNIMANJE (Grandma vs Baby, 3:4 split screen)
   1. Global Resources: CZ7_dropper (ili CZ7_dropper_stari) iznad Huss 2 packa -> likovi panicno masu.
-  2. Snimak A: Grandma u ruci, umiri na 1. nivou vise puta.
+  2. Snimak A: Grandma u ruci, umire na sipkama na pocetku, vise puta.
   3. Snimak B: Baby u ruci, prodji sve do vode.
   4. CapCut: A gore, B dole, preko stavi VS_linija_3x4.png.
 """
