@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cirazok Texture Studio</title>
+<meta name="claude:search" content="Alat za pravljenje Minecraft Bedrock resource packa: povučeš sliku, izabereš Dispenser, TNT ili Slime block, i alat napravi teksturu 128x128 i pack za preuzimanje. Tamni ekran sa rotirajućim kockicama koje pokazuju izgled bloka.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -314,8 +315,16 @@ async function build() {
   })});
   files.sort((a, b) => (a.name === "manifest.json" ? -1 : b.name === "manifest.json" ? 1 : 0));
   const blob = zip(files);
+  const base = name.replace(/[^\w\- ]+/g, "").replace(/\s+/g, "_") || "Cirazok_Blokovi";
+  const dl = location.protocol.startsWith("http") ? await (window.claude?.use?.("downloads") ?? null) : null;
+  if (dl) { // inside claude.ai: .mcpack is not an allowed type, so it is saved as .zip
+    try { await dl.save({filename: base + ".zip", data: blob}); }
+    catch (e) { $("msg").textContent = e.code === "declined" ? "Preuzimanje otkazano." : "Ne mogu sačuvati ovdje: " + (e.message || e.code); return; }
+    $("msg").textContent = `Gotovo: ${base}.zip (verzija ${mem.v}). Preimenuj ga u ${base}.mcpack pa dupli klik.`;
+    return;
+  }
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-  a.download = name.replace(/[^\w\- ]+/g, "").replace(/\s+/g, "_") + ".mcpack";
+  a.download = base + ".mcpack";
   document.body.appendChild(a); a.click(); a.remove();
   $("msg").textContent = `Gotovo: ${a.download} (verzija ${mem.v}) je u Downloads.`;
 }
