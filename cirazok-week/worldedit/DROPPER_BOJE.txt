@@ -1,0 +1,68 @@
+CIRAZOK DROPPER - 10 KOMBINACIJA BOJA ZA WORLDEDIT (Bedrock)
+=============================================================
+Selektuj zid (pos1 i pos2) pa kopiraj jednu liniju.
+Ako ti // ne radi, u Bedrock WorldEdit addonu stavi ; umjesto // (npr. ;set ili ;walls).
+Brojevi sa % su udio bloka u mješavini.
+
+1. ZELENA
+//set 30%lime_concrete,25%green_concrete,15%lime_terracotta,15%moss_block,10%green_wool,5%emerald_block
+
+2. PLAVA
+//set 30%blue_concrete,20%light_blue_concrete,15%blue_terracotta,15%lapis_block,10%blue_wool,10%light_blue_wool
+
+3. LEDENA (svijetlo plava/bijela)
+//set 30%packed_ice,25%blue_ice,20%light_blue_concrete,15%white_concrete,10%snow
+
+4. CRVENA
+//set 30%red_concrete,20%red_terracotta,20%red_nether_brick,15%nether_wart_block,10%red_wool,5%redstone_block
+
+5. NARANDŽASTA
+//set 30%orange_concrete,20%orange_terracotta,20%orange_wool,15%honeycomb_block,10%pumpkin,5%orange_glazed_terracotta
+
+6. ŽUTA
+//set 30%yellow_concrete,20%yellow_wool,20%yellow_terracotta,15%hay_block,10%sponge,5%gold_block
+
+7. LJUBIČASTA
+//set 30%purple_concrete,20%purple_terracotta,20%amethyst_block,15%purpur_block,10%purple_wool,5%magenta_concrete
+
+8. ROZA
+//set 30%pink_concrete,20%pink_wool,20%pink_terracotta,15%cherry_planks,10%magenta_wool,5%pink_concrete_powder
+
+9. TIRKIZNA (cyan)
+//set 30%cyan_concrete,20%prismarine,20%dark_prismarine,15%cyan_terracotta,10%warped_wart_block,5%cyan_wool
+
+10. CRNA/SIVA (za zadnji nivo)
+//set 30%black_concrete,20%blackstone,15%obsidian,15%deepslate_tiles,10%coal_block,10%gray_concrete
+
+Samo zidovi oko selekcije (bez poda i plafona):
+//walls 30%lime_concrete,25%green_concrete,15%lime_terracotta,15%moss_block,10%green_wool,5%emerald_block
+
+
+CHECKERBOARD HONEY + SLIME
+==========================
+Napomena: u Bedrocku se slime block zove "slime", a ne slime_block.
+
+Metoda 1 (radi uvijek, preko //stack):
+ 1) Postavi 2x2 ručno na pod:
+      honey_block | slime
+      slime       | honey_block
+ 2) Selektuj tih 2x2 (pos1 na jedan ugao, pos2 na suprotni).
+ 3) //stack 10 north      -> traka duga 22 bloka
+ 4) Selektuj cijelu traku (2 x 22).
+ 5) //stack 10 east       -> polje 22 x 22
+    (Za veće polje povećaj broj. Svaki +1 dodaje 2 bloka.)
+
+Metoda 2 (bez WorldEdita, obična komanda, za mali komad):
+ Stani na mjesto i ukucaj red po red. Komande postave 4x4, pa to kopiraj kao u Metodi 1:
+/fill ~ ~-1 ~ ~3 ~-1 ~3 slime
+/setblock ~ ~-1 ~ honey_block
+/setblock ~2 ~-1 ~ honey_block
+/setblock ~1 ~-1 ~1 honey_block
+/setblock ~3 ~-1 ~1 honey_block
+/setblock ~ ~-1 ~2 honey_block
+/setblock ~2 ~-1 ~2 honey_block
+/setblock ~1 ~-1 ~3 honey_block
+/setblock ~3 ~-1 ~3 honey_block
+
+Napomena za pad: slime poništi pad, honey samo smanji štetu.
+Na checkerboardu zato zavisi na šta padneš. To je dobro za "Grandma umre, Baby preživi" scene.
