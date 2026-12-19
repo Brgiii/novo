@@ -66,3 +66,44 @@ Metoda 2 (bez WorldEdita, obična komanda, za mali komad):
 
 Napomena za pad: slime poništi pad, honey samo smanji štetu.
 Na checkerboardu zato zavisi na šta padneš. To je dobro za "Grandma umre, Baby preživi" scene.
+
+
+ŠARENE KOMBINACIJE (više boja u jednoj)
+=======================================
+Bez procenata = svaki blok ima jednak udio.
+
+1. DUGA (sve boje)
+//set red_concrete,orange_concrete,yellow_concrete,lime_concrete,light_blue_concrete,blue_concrete,purple_concrete,magenta_concrete
+
+2. NEON (jake svijetle)
+//set lime_concrete,magenta_concrete,yellow_concrete,light_blue_concrete,orange_concrete,pink_concrete
+
+3. BOMBONE (pastel)
+//set pink_concrete,light_blue_concrete,lime_concrete_powder,yellow_concrete_powder,purple_concrete_powder,white_concrete
+
+4. LUBENICA
+//set 35%lime_concrete,25%green_concrete,25%red_concrete,10%pink_concrete,5%black_concrete
+
+5. TROPIKANA
+//set cyan_concrete,lime_concrete,yellow_concrete,orange_concrete,pink_concrete
+
+6. VATRA I LED
+//set red_concrete,orange_concrete,yellow_concrete,light_blue_concrete,blue_concrete,packed_ice
+
+7. ZALAZAK SUNCA
+//set purple_concrete,magenta_concrete,pink_concrete,orange_concrete,yellow_concrete
+
+8. GLAZIRANI MIKS (šare na svakom bloku)
+//set red_glazed_terracotta,yellow_glazed_terracotta,lime_glazed_terracotta,light_blue_glazed_terracotta,magenta_glazed_terracotta,orange_glazed_terracotta
+
+9. DISKO STAKLO (prozirno šareno)
+//set red_stained_glass,yellow_stained_glass,lime_stained_glass,light_blue_stained_glass,magenta_stained_glass,orange_stained_glass
+
+10. BOŽIĆ
+//set 30%red_concrete,30%green_concrete,20%white_concrete,10%gold_block,10%snow
+
+11. VUNA MIKS (mekši izgled)
+//set red_wool,orange_wool,yellow_wool,lime_wool,cyan_wool,blue_wool,purple_wool,pink_wool
+
+12. BRAINROT (haos)
+//set lime_concrete,magenta_concrete,slime,honey_block,diamond_block,gold_block,emerald_block,redstone_block
