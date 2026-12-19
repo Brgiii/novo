@@ -8,7 +8,7 @@
 
 ---
 
-## Top 5 koje možeš napraviti (filtrirano po tvom pravilu: bez stvarnih osoba i likova iz crtića)
+## Top 5 (pravilo promijenjeno 19.12.: stvarne osobe i trendovi su sada dozvoljeni)
 
 | # | Video (kanal) | Multiple | Pregledi | Formula naslova |
 |---|---|---|---|---|
@@ -52,8 +52,22 @@ Detalji za dropper:
 
 **Raspored:** prvo 1, pa 3 (dan kasnije), pa 2. U slotovima 12–14h i 19–21h, najmanje 6 sati razmaka.
 
+## Stvarne osobe (pravilo promijenjeno: SADA DOZVOLJENO)
+- "RONALDO Siuuu VS Messi" (BlockyBoo): **348×**
+- "iShowSpeed..." MLG water: **96×**
+- Ideje:
+  - **"Grandma vs Baby: Ronaldo Siuuu 🤯"**: baka radi Siuuu i padne, beba ga radi savršeno.
+  - **"Messi vs Ronaldo Dropper... 🤯"**: dva NPC-a sa custom skinom padaju kroz dropper.
+  - **"iShowSpeed MLG Water... Grandma vs Baby"**
+- Pazi: ime u naslovu i pokret su ok. Pravi audio ili snimak te osobe može dobiti copyright claim, zato koristi YouTube zvukove.
+
+## Publika: Filipini, Indonezija, **Brazil**
+- Kod prijatelja (CospreCraft) najviše pregleda dolazi iz Filipina, Indonezije i Brazila.
+- Brazil voli fudbal, pa Ronaldo/Messi/Neymar teme imaju dodatni smisao.
+- Naslov ostavi na engleskom. U opis i tagove dodaj po jedan tag na indonežanskom i portugalskom, npr. `#minecraftbrasil` i `#minecraftindonesia`.
+- Slotovi 12–14h i 19–21h (tvoje vrijeme) padaju u noć za Brazil. Kasniji slot, oko 23h–01h, hvata Brazil u njihovo veče. Probaj jedan video u tom terminu i uporedi.
+
 ## Šta NE raditi (još)
-- Stvarne osobe (Ronaldo/Messi, iShowSpeed) su među najjačim primjerima: 348× i 96×. Ipak ih preskačemo zbog tvog pravila.
 - Nemoj praviti 8 videa sedmično iste vrste. Probaj 67 jednom, pa gledaj brojke 48 sati.
 
 ## Ograničenja podataka
