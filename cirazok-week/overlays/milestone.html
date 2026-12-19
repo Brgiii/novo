@@ -4,6 +4,7 @@
 <style>html,body{margin:0;background:transparent}canvas{display:block}</style>
 </head><body>
 <canvas id="c" width="1920" height="1080"></canvas>
+<script src="avatar.js"></script>
 <script>
 // 100K subscribe milestone, clean (non-pixel) style, 1920x1080 transparent. window.draw(t).
 const W = 1920, H = 1080, DUR = 6.5, CLICK = 2.1, ROLL = 2.3;
@@ -92,8 +93,9 @@ function card(t) {
   }
   // avatar
   const ax = X0 + 170, ay = CY; const g = ctx.createLinearGradient(ax - 110, ay - 110, ax + 110, ay + 110);
-  g.addColorStop(0, "#ff4d4d"); g.addColorStop(1, "#7a2cff"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ax, ay, 110, 0, 7); ctx.fill();
-  ctx.fillStyle = "#fff"; ctx.font = F(900, 92); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("CB", ax, ay + 4);
+  ctx.save(); ctx.beginPath(); ctx.arc(ax, ay, 110, 0, 7); ctx.clip(); ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(AV, ax - 110, ay - 110, 220, 220); ctx.restore();
+  ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.08)"; ctx.beginPath(); ctx.arc(ax, ay, 110, 0, 7); ctx.stroke();
   // name + verified-style dot
   const nx = X0 + 320; ctx.textAlign = "left"; ctx.fillStyle = "#0f0f0f"; ctx.font = F(700, 58); ctx.fillText("CirazokBlocks", nx, CY - 70);
   // counter
@@ -149,6 +151,7 @@ window.draw = t => {
   if (t > 2.5) confetti(t);
   ctx.restore();
 };
-window.ready = (async () => { await document.fonts.load(F(900, 40)); await document.fonts.load(F(700, 40)); await document.fonts.load(F(500, 40)); await document.fonts.ready; return DUR; })();
+const AV = new Image(); AV.src = window.AVATAR;
+window.ready = (async () => { await AV.decode(); await document.fonts.load(F(900, 40)); await document.fonts.load(F(700, 40)); await document.fonts.load(F(500, 40)); await document.fonts.ready; return DUR; })();
 </script>
 </body></html>
