@@ -96,6 +96,26 @@ const CURSOR = [
 const HEART = [".kk.kk.", "krrkrrk", "krrrrrk", ".krrrk.", "..krk..", "...k..."];
 const PAL = {k: "#000", w: "#fff", s: "#cfd3dc", b: "#3a8dff", y: "#ffc928", r: "#ff3b3b"};
 
+
+// deterministic pixel fireworks for the 100K clip
+const FW = (() => {
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const sets = [["#ff3b3b","#ffd94a","#fff"],["#3a8dff","#7fd3ff","#fff"],["#5cff6b","#ffd94a","#fff"],["#ff5fd2","#b06bff","#fff"],["#ff8a1f","#ffd94a","#ff3b3b"]];
+  const list = [];
+  const times = [2.5, 2.62, 2.75, 3.0, 3.2, 3.45, 3.7, 3.95, 4.2, 4.45, 4.7, 4.95, 5.2, 5.45];
+  times.forEach((t0, i) => {
+    const x = [540, 200, 880, 330, 760, 160, 920, 540, 260, 820, 420, 680, 200, 880][i], y = [560, 380, 400, 1350, 1300, 860, 880, 1500, 1150, 1120, 300, 1400, 600, 620][i];
+    const c = sets[i % sets.length], p = [];
+    const n = 60;
+    for (let j = 0; j < n; j++) {
+      const ang = j / n * Math.PI * 2 + rnd() * 0.15, sp = 420 + rnd() * 320;
+      p.push({vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, c: c[j % 3], s: 18 + Math.floor(rnd() * 3) * 6, seed: j});
+    }
+    list.push({t0, x, y, p});
+  });
+  return list;
+})();
+
 // ---------------------------------------------------------------- clips
 const CLIPS = {
   // 1) WHO WON? -> comment vote, with a comment box that types the answer
@@ -171,6 +191,75 @@ const CLIPS = {
       // cursor travels in and clicks
       const m = outCubic(k(t, 0.8, 1.55)), cx = 980 - (980 - 620) * m, cy = 1150 - (1150 - 740) * m;
       if (t > 0.8 && t < 2.6) sprite(CURSOR, PAL, cx, cy + (press ? 8 : 0), 12);
+    });
+  }},
+
+  // 4) 100K: counter at 99,999 -> cursor clicks SUBSCRIBE -> rolls to 100,000 -> pixel fireworks
+  sub100k: {dur: 6.5, draw(t) {
+    const CLICK = 2.3, ROLL = 2.45;
+    group(t, 6.5, () => {
+      // channel header
+      pop(t, 0.0, 0.35, () => {
+        panel(150, 200, 780, 150, "#1d1e24");
+        face("grandma", 250, 275, 100);
+        text("CIRAZOKBLOCKS", 600, 275, 50, "#fff");
+      }, CX, 275);
+      // big counter with rolling digits
+      const done = t > ROLL + 0.45, punch = 1 + 0.12 * Math.max(0, 1 - Math.abs(t - ROLL - 0.5) / 0.25);
+      pop(t, 0.2, 0.4, () => {
+        panel(110, 420, 860, 300, done ? "#2a2208" : "#1d1e24", "#000", done ? "#8a6d12" : "#4a4c57");
+        ctx.save(); ctx.translate(CX, 560); ctx.scale(punch, punch); ctx.translate(-CX, -560);
+        const A = "99,999", B = "100,000", n = 7, cw = 96, x0 = CX - (n - 1) * cw / 2;
+        ctx.save(); ctx.beginPath(); ctx.rect(120, 440, 840, 240); ctx.clip();
+        for (let i = 0; i < n; i++) {
+          const a = (" " + A)[i], b = B[i];
+          const r = a === b ? 1 : outBack(k(t, ROLL + (n - 1 - i) * 0.05, ROLL + 0.3 + (n - 1 - i) * 0.05));
+          const x = x0 + i * cw, col = done ? "#ffd94a" : "#fff";
+          if (r < 1 && a !== " ") text(a, x, 560 - r * 200, 128, "#fff");
+          if (r > 0 || a === b) text(b, x, 560 + (1 - r) * 200, 128, r >= 1 ? col : "#fff");
+        }
+        ctx.restore(); ctx.restore();
+        text("SUBSCRIBERS", CX, 680, 50, done ? "#ffd94a" : "#aeb2bd");
+      }, CX, 560);
+      // ask
+      if (t < ROLL + 0.2) {
+        const pulse = 1 + 0.06 * Math.sin(t * 10);
+        pop(t, 0.6, 0.3, () => { ctx.save(); ctx.translate(CX, 820); ctx.scale(pulse, pulse); ctx.translate(-CX, -820);
+          text("1 MORE TO 100K!", CX, 820, 72, "#ffd94a"); ctx.restore(); }, CX, 820);
+      } else pop(t, ROLL + 0.6, 0.35, () => text("THANK YOU!!", CX, 820, 96, "#ffd94a"), CX, 820);
+      // subscribe button
+      const clicked = t > CLICK, press = t > CLICK - 0.15 && t < CLICK + 0.05 ? 10 : 0;
+      pop(t, 0.8, 0.35, () => {
+        panel(170, 920 + press, 740, 170, clicked ? "#3b3c44" : "#e8262b", "#000", clicked ? "#5b5c66" : "#ff6a5f");
+        text(clicked ? "SUBSCRIBED" : "SUBSCRIBE", CX, 1008 + press, clicked ? 78 : 88, clicked ? "#d9dbe3" : "#fff");
+      }, CX, 1005);
+      if (clicked) {
+        const s = outBack(k(t, CLICK, CLICK + 0.3)), sw = Math.sin(t * 30) * 0.35 * Math.max(0, 1 - (t - CLICK) / 1.4);
+        ctx.save(); ctx.translate(CX, 1200); ctx.rotate(sw); ctx.scale(s, s); sprite(BELL, PAL, 0, 0, 14); ctx.restore();
+      }
+      // faces cheering at the end
+      pop(t, ROLL + 0.8, 0.35, () => { face("grandma", 300, 1210 - Math.abs(Math.sin(t * 8)) * 30, 150); }, 300, 1210);
+      pop(t, ROLL + 0.9, 0.35, () => { face("baby", 780, 1210 - Math.abs(Math.sin(t * 8 + 1.5)) * 30, 150); }, 780, 1210);
+      // fireworks on top
+      for (const fw of FW) {
+        const d = t - fw.t0; if (d < -0.55 || d > 1.9) continue;
+        if (d < 0) { // rocket going up
+          const a = 1 + d / 0.55, x = fw.x, y = 1500 - (1500 - fw.y) * outCubic(a);
+          for (let j = 0; j < 5; j++) { ctx.globalAlpha = 1 - j * 0.18; ctx.fillStyle = j ? "#ffcf6b" : "#fff"; ctx.fillRect(x - 7, y + j * 26 - 7, 14, 14); }
+          ctx.globalAlpha = 1; continue;
+        }
+        if (d < 0.12) { ctx.globalAlpha = 1 - d / 0.12; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(fw.x, fw.y, 90 * (d / 0.12 + 0.3), 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+        for (const p of fw.p) {
+          const x = fw.x + p.vx * d, y = fw.y + p.vy * d + 260 * d * d, al = Math.max(0, 1 - d / 1.9);
+          const tw = d > 1.0 && ((p.seed + Math.floor(t * 18)) % 3 === 0) ? 0 : 1; // crackle
+          ctx.globalAlpha = al * tw; ctx.fillStyle = p.c; ctx.fillRect(x - p.s / 2, y - p.s / 2, p.s, p.s);
+          ctx.globalAlpha = al * 0.35 * tw; ctx.fillRect(x - p.vx * 0.05 - p.s / 4, y - p.vy * 0.05 - p.s / 4, p.s / 2, p.s / 2);
+        }
+        ctx.globalAlpha = 1;
+      }
+      // cursor
+      const m = outCubic(k(t, 1.3, 2.05)), cx = 980 - (980 - 620) * m, cy = 1450 - (1450 - 1040) * m;
+      if (t > 1.3 && t < 3.0) sprite(CURSOR, PAL, cx, cy + (press ? 8 : 0), 12);
     });
   }},
 };
