@@ -1,0 +1,327 @@
+CIRAZOK - 107 KOMBINACIJA ZA DROPPER (Java WorldEdit)
+
+Selektuj dio tunela, kopiraj komandu i zalijepi je u chat.
+Mijenja samo cobblestone. //undo vraća zadnju promjenu.
+
+========================================================
+
+1. Božić - Zeleno Crveno Bijelo Lampice
+//replace cobblestone 30%red_concrete,30%green_concrete,20%white_concrete,10%glowstone,10%snow_block
+
+2. Božićna jelka - Tamno zeleno Zlatno Lampice
+//replace cobblestone 40%spruce_leaves[persistent=true],20%green_concrete,15%gold_block,15%sea_lantern,10%red_wool
+
+3. Lizalica - Crveno Bijelo pruge
+//replace cobblestone 50%red_concrete,50%white_concrete
+
+4. Snjegović - Bijelo Narandžasto Crno
+//replace cobblestone 50%snow_block,25%white_concrete,15%orange_concrete,10%black_concrete
+
+5. Medenjak - Smeđe Bijelo Crveno
+//replace cobblestone 45%brown_terracotta,25%brown_concrete,15%white_concrete,15%red_concrete
+
+6. Nova godina - Crno Zlatno Srebrno
+//replace cobblestone 40%black_concrete,25%gold_block,20%iron_block,15%yellow_concrete
+
+7. Vatromet - Crno Šareno Svijetli
+//replace cobblestone 40%black_concrete,12%red_concrete,12%yellow_concrete,12%light_blue_concrete,12%magenta_concrete,12%glowstone
+
+8. Noć vještica - Narandžasto Crno Ljubičasto
+//replace cobblestone 35%orange_concrete,30%black_concrete,20%purple_concrete,15%jack_o_lantern
+
+9. Uskrs - Pastel roza Plavo Žuto
+//replace cobblestone 25%pink_concrete,25%light_blue_concrete,25%yellow_terracotta,25%white_concrete
+
+10. Valentinovo - Crveno Roza Bijelo
+//replace cobblestone 40%red_concrete,35%pink_concrete,25%white_concrete
+
+11. Lubenica - Zeleno Crveno Crno
+//replace cobblestone 35%lime_concrete,25%green_concrete,25%red_concrete,10%pink_concrete,5%black_concrete
+
+12. Jagoda - Crveno Roza Zeleno
+//replace cobblestone 45%red_concrete,30%pink_concrete,15%lime_concrete,10%white_concrete
+
+13. Narandža - Narandžasto Žuto
+//replace cobblestone 50%orange_concrete,25%orange_terracotta,25%yellow_concrete
+
+14. Limun - Žuto Svijetlo zeleno
+//replace cobblestone 55%yellow_concrete,25%yellow_wool,20%lime_concrete
+
+15. Grožđe - Ljubičasto Magenta Zeleno
+//replace cobblestone 45%purple_concrete,30%magenta_concrete,25%green_concrete
+
+16. Borovnica - Plavo Tamno plavo Ljubičasto
+//replace cobblestone 40%blue_concrete,30%blue_terracotta,30%purple_concrete
+
+17. Kivi - Zeleno Smeđe Crno
+//replace cobblestone 50%lime_concrete,30%green_concrete,15%brown_concrete,5%black_concrete
+
+18. Ananas - Žuto Zeleno Smeđe
+//replace cobblestone 45%yellow_concrete,25%gold_block,20%green_concrete,10%brown_terracotta
+
+19. Banana - Žuto Bijelo
+//replace cobblestone 60%yellow_concrete,25%yellow_wool,15%white_concrete
+
+20. Breskva - Narandžasto Roza
+//replace cobblestone 40%orange_terracotta,35%pink_terracotta,25%pink_concrete
+
+21. Sladoled vanilija - Bijelo Krem Žuto
+//replace cobblestone 45%white_concrete,30%white_terracotta,25%yellow_terracotta
+
+22. Sladoled čokolada - Smeđe Tamno smeđe
+//replace cobblestone 45%brown_concrete,30%brown_terracotta,25%brown_wool
+
+23. Sladoled jagoda - Roza Bijelo Crveno
+//replace cobblestone 45%pink_concrete,35%pink_wool,15%white_concrete,5%red_concrete
+
+24. Neapolitanka - Roza Bijelo Smeđe
+//replace cobblestone 33%pink_concrete,34%white_concrete,33%brown_concrete
+
+25. Bombone - Pastel šareno
+//replace cobblestone 20%pink_concrete,20%light_blue_concrete,20%lime_terracotta,20%yellow_terracotta,20%magenta_terracotta
+
+26. Krofna - Roza Smeđe Šarene mrvice
+//replace cobblestone 40%pink_concrete,35%brown_terracotta,8%yellow_concrete,8%light_blue_concrete,9%white_concrete
+
+27. Kolač - Bijelo Crveno Krem
+//replace cobblestone 50%white_concrete,25%red_concrete,25%white_terracotta
+
+28. Kokice - Bijelo Žuto Crveno
+//replace cobblestone 45%white_concrete,35%yellow_terracotta,20%red_concrete
+
+29. Pica - Žuto Crveno Narandžasto
+//replace cobblestone 40%yellow_terracotta,30%red_concrete,30%orange_terracotta
+
+30. Med - Narandžasto Žuto Zlatno
+//replace cobblestone 40%honeycomb_block,30%orange_concrete,20%yellow_concrete,10%honey_block
+
+31. Kafa - Smeđe Bijelo Crno
+//replace cobblestone 45%brown_concrete,25%brown_terracotta,20%white_terracotta,10%black_concrete
+
+32. Mint čokolada - Mint zeleno Smeđe
+//replace cobblestone 55%lime_terracotta,25%light_blue_terracotta,20%brown_concrete
+
+33. Šuma - Zeleno Mahovina Lišće
+//replace cobblestone 25%moss_block,20%mossy_cobblestone,20%oak_leaves[persistent=true],15%mossy_stone_bricks,10%azalea_leaves[persistent=true],10%flowering_azalea_leaves[persistent=true]
+
+34. Džungla - Jako zeleno Smeđe
+//replace cobblestone 35%jungle_leaves[persistent=true],25%moss_block,20%green_concrete,20%jungle_log
+
+35. Trešnjin cvijet - Roza Bijelo
+//replace cobblestone 40%cherry_leaves[persistent=true],30%pink_concrete,20%cherry_planks,10%white_concrete
+
+36. Jesen - Narandžasto Crveno Smeđe Žuto
+//replace cobblestone 30%orange_concrete,25%red_terracotta,25%brown_terracotta,20%yellow_terracotta
+
+37. Proljeće - Svijetlo zeleno Roza Žuto
+//replace cobblestone 40%lime_concrete,25%pink_concrete,20%yellow_concrete,15%white_concrete
+
+38. Ljeto - Žuto Svijetlo plavo Narandžasto
+//replace cobblestone 35%yellow_concrete,35%light_blue_concrete,30%orange_concrete
+
+39. Zima - Bijelo Ledeno plavo
+//replace cobblestone 35%snow_block,25%packed_ice,20%blue_ice,20%white_concrete
+
+40. Okean - Plavo Tirkizno Tamno plavo
+//replace cobblestone 30%prismarine,25%dark_prismarine,25%light_blue_concrete,20%blue_concrete
+
+41. Plaža - Pijesak Svijetlo plavo Bijelo
+//replace cobblestone 40%smooth_sandstone,30%light_blue_concrete,20%white_concrete,10%cut_sandstone
+
+42. Pustinja - Pijesak Narandžasto
+//replace cobblestone 40%smooth_sandstone,30%cut_sandstone,20%orange_terracotta,10%terracotta
+
+43. Badlands - Narandžasto Crveno Bež
+//replace cobblestone 25%terracotta,25%orange_terracotta,25%red_terracotta,25%white_terracotta
+
+44. Vulkan - Crno Crveno Narandžasto Svijetli
+//replace cobblestone 35%blackstone,25%magma_block,20%red_nether_bricks,20%orange_concrete
+
+45. Lava - Narandžasto Crveno Žuto
+//replace cobblestone 40%orange_concrete,30%red_concrete,20%yellow_concrete,10%shroomlight
+
+46. Led - Ledeno plavo Bijelo
+//replace cobblestone 40%packed_ice,35%blue_ice,25%light_blue_concrete
+
+47. Pećina - Sivo Tamno Kristali
+//replace cobblestone 35%deepslate,25%tuff,20%calcite,20%amethyst_block
+
+48. Ametist pećina - Ljubičasto Bijelo
+//replace cobblestone 45%amethyst_block,25%calcite,20%smooth_basalt,10%purple_concrete
+
+49. Gljive - Crveno Bijelo Smeđe
+//replace cobblestone 40%red_mushroom_block,30%mushroom_stem,30%brown_mushroom_block
+
+50. Livada - Zeleno Žuto Roza
+//replace cobblestone 50%lime_concrete,20%green_concrete,15%yellow_concrete,15%pink_concrete
+
+51. Močvara - Tamno zeleno Smeđe
+//replace cobblestone 35%mud_bricks,25%green_terracotta,20%moss_block,20%packed_mud
+
+52. Zalazak sunca - Ljubičasto Roza Narandžasto Žuto
+//replace cobblestone 20%purple_concrete,20%magenta_concrete,20%pink_concrete,20%orange_concrete,20%yellow_concrete
+
+53. Izlazak sunca - Žuto Narandžasto Svijetlo plavo
+//replace cobblestone 35%yellow_concrete,35%orange_terracotta,30%light_blue_concrete
+
+54. Noćno nebo - Tamno plavo Crno Zvijezde
+//replace cobblestone 45%blue_concrete,40%black_concrete,15%sea_lantern
+
+55. Nebo i oblaci - Svijetlo plavo Bijelo
+//replace cobblestone 55%light_blue_concrete,30%white_concrete,15%white_wool
+
+56. Oluja - Sivo Tamno plavo
+//replace cobblestone 40%gray_concrete,30%light_gray_concrete,30%blue_terracotta
+
+57. Duga - Sve boje
+//replace cobblestone red_concrete,orange_concrete,yellow_concrete,lime_concrete,light_blue_concrete,blue_concrete,purple_concrete,magenta_concrete
+
+58. Koral greben - Roza Žuto Plavo Crveno
+//replace cobblestone 20%tube_coral_block,20%brain_coral_block,20%bubble_coral_block,20%fire_coral_block,20%horn_coral_block
+
+59. Nether - Crveno Tamno crveno
+//replace cobblestone 35%netherrack,30%nether_bricks,20%red_nether_bricks,15%nether_wart_block
+
+60. Crimson šuma - Crveno Roza
+//replace cobblestone 40%crimson_planks,30%nether_wart_block,20%crimson_nylium,10%shroomlight
+
+61. Warped šuma - Tirkizno Plavo
+//replace cobblestone 40%warped_planks,30%warped_wart_block,20%warped_nylium,10%shroomlight
+
+62. End - Bež Ljubičasto Crno
+//replace cobblestone 40%end_stone_bricks,30%purpur_block,20%obsidian,10%black_concrete
+
+63. Ancient city - Tamno sivo Tirkizno
+//replace cobblestone 45%deepslate_tiles,30%deepslate_bricks,15%sculk,10%cyan_terracotta
+
+64. Sculk - Crno Tirkizno
+//replace cobblestone 50%sculk,30%black_concrete,20%cyan_concrete
+
+65. Dijamant - Tirkizno Bijelo
+//replace cobblestone 40%diamond_block,30%light_blue_concrete,30%white_concrete
+
+66. Smaragd - Zeleno Svijetlo
+//replace cobblestone 40%emerald_block,35%lime_concrete,25%green_concrete
+
+67. Zlato - Zlatno Žuto
+//replace cobblestone 40%gold_block,30%yellow_concrete,30%raw_gold_block
+
+68. Bakar - Narandžasto Tirkizno
+//replace cobblestone 20%waxed_copper_block,20%waxed_oxidized_copper,15%waxed_weathered_copper,15%red_terracotta,15%yellow_terracotta,15%white_terracotta
+
+69. Rude - Sivo Šareno
+//replace cobblestone 40%stone,12%coal_ore,12%iron_ore,12%gold_ore,12%diamond_ore,12%emerald_ore
+
+70. Hram u džungli - Mahovina Kamen
+//replace cobblestone 40%mossy_cobblestone,35%mossy_stone_bricks,25%cracked_stone_bricks
+
+71. Prismarine hram - Tirkizno Tamno
+//replace cobblestone 40%prismarine_bricks,35%dark_prismarine,15%prismarine,10%sea_lantern
+
+72. Dvorac - Sivo Kamen
+//replace cobblestone 40%stone_bricks,30%cracked_stone_bricks,20%polished_andesite,10%cobblestone
+
+73. Mjesec - Sivo Bijelo
+//replace cobblestone 40%light_gray_concrete,30%white_concrete,30%smooth_stone
+
+74. Neon - Jake svijetle boje
+//replace cobblestone lime_concrete,magenta_concrete,yellow_concrete,light_blue_concrete,orange_concrete,pink_concrete
+
+75. Pastel - Nježne boje
+//replace cobblestone pink_concrete,light_blue_concrete,lime_terracotta,yellow_terracotta,purple_terracotta,white_concrete
+
+76. Disko - Šareno staklo
+//replace cobblestone red_stained_glass,yellow_stained_glass,lime_stained_glass,light_blue_stained_glass,magenta_stained_glass,orange_stained_glass
+
+77. Glazirano - Šare na blokovima
+//replace cobblestone red_glazed_terracotta,yellow_glazed_terracotta,lime_glazed_terracotta,light_blue_glazed_terracotta,magenta_glazed_terracotta,orange_glazed_terracotta
+
+78. Vuna miks - Mekane šarene
+//replace cobblestone red_wool,orange_wool,yellow_wool,lime_wool,cyan_wool,blue_wool,purple_wool,pink_wool
+
+79. Brainrot haos - Sve živo
+//replace cobblestone lime_concrete,magenta_concrete,slime_block,honey_block,diamond_block,gold_block,emerald_block,redstone_lamp
+
+80. Šahovnica - Crno Bijelo
+//replace cobblestone 50%black_concrete,50%white_concrete
+
+81. Zebra - Crno Bijelo
+//replace cobblestone 50%black_wool,50%white_wool
+
+82. Tigar - Narandžasto Crno
+//replace cobblestone 60%orange_concrete,40%black_concrete
+
+83. Krava - Bijelo Crno
+//replace cobblestone 60%white_concrete,40%black_concrete
+
+84. Panda - Bijelo Crno Zeleno
+//replace cobblestone 50%white_concrete,35%black_concrete,15%green_concrete
+
+85. Pčela - Žuto Crno
+//replace cobblestone 50%yellow_concrete,35%black_concrete,15%honeycomb_block
+
+86. Žaba - Zeleno Tamno zeleno
+//replace cobblestone 45%lime_concrete,35%green_concrete,20%verdant_froglight
+
+87. Flamingo - Roza Bijelo
+//replace cobblestone 55%pink_concrete,25%pink_terracotta,20%white_concrete
+
+88. Kamuflaža - Zeleno Smeđe Crno
+//replace cobblestone 35%green_concrete,30%green_terracotta,20%brown_concrete,15%black_concrete
+
+89. Policija - Plavo Crveno Bijelo
+//replace cobblestone 40%blue_concrete,30%red_concrete,30%white_concrete
+
+90. Vatrogasci - Crveno Žuto
+//replace cobblestone 60%red_concrete,40%yellow_concrete
+
+91. Robot - Sivo Metal Plavo
+//replace cobblestone 40%iron_block,30%light_gray_concrete,20%gray_concrete,10%light_blue_concrete
+
+92. Svemir - Crno Ljubičasto Svijetli
+//replace cobblestone 45%black_concrete,30%purple_concrete,15%blue_concrete,10%sea_lantern
+
+93. Galaksija - Ljubičasto Plavo Roza
+//replace cobblestone 30%purple_concrete,25%blue_concrete,20%magenta_concrete,15%black_concrete,10%amethyst_block
+
+94. Hacker - Crno Zeleno
+//replace cobblestone 60%black_concrete,30%lime_concrete,10%green_concrete
+
+95. Retro igra - Plavo Crveno Žuto
+//replace cobblestone 35%blue_concrete,35%red_concrete,30%yellow_concrete
+
+96. Kraljevski - Ljubičasto Zlatno
+//replace cobblestone 50%purple_concrete,30%gold_block,20%purple_wool
+
+97. Luksuz - Crno Zlatno
+//replace cobblestone 55%black_concrete,30%gold_block,15%polished_blackstone
+
+98. Mramor - Bijelo Sivo
+//replace cobblestone 45%quartz_block,25%smooth_quartz,20%calcite,10%diorite
+
+99. Drvo - Svijetlo i tamno drvo
+//replace cobblestone 25%oak_planks,25%spruce_planks,25%birch_planks,25%dark_oak_planks
+
+100. Cigle - Crveno Smeđe
+//replace cobblestone 50%bricks,30%red_terracotta,20%brown_terracotta
+
+101. Bosna - Plavo Žuto Bijelo
+//replace cobblestone 55%blue_concrete,30%yellow_concrete,15%white_concrete
+
+102. Brazil - Zeleno Žuto Plavo
+//replace cobblestone 45%green_concrete,35%yellow_concrete,20%blue_concrete
+
+103. Indonezija - Crveno Bijelo
+//replace cobblestone 50%red_concrete,50%white_concrete
+
+104. Filipini - Plavo Crveno Žuto Bijelo
+//replace cobblestone 35%blue_concrete,35%red_concrete,15%yellow_concrete,15%white_concrete
+
+105. Argentina - Svijetlo plavo Bijelo Žuto
+//replace cobblestone 45%light_blue_concrete,45%white_concrete,10%yellow_concrete
+
+106. Portugal - Zeleno Crveno Žuto
+//replace cobblestone 40%green_concrete,45%red_concrete,15%yellow_concrete
+
+107. Real/Barca - Plavo Crveno Bijelo
+//replace cobblestone 35%blue_concrete,35%red_concrete,30%white_concrete
