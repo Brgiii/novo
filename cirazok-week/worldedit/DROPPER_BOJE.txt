@@ -107,3 +107,41 @@ Bez procenata = svaki blok ima jednak udio.
 
 12. BRAINROT (haos)
 //set lime_concrete,magenta_concrete,slime,honey_block,diamond_block,gold_block,emerald_block,redstone_block
+
+
+=====================  JAVA (WorldEdit)  =====================
+
+CHECKERBOARD NIVO (med i slime tonovi):
+//walls 25%honeycomb_block,20%yellow_concrete,20%lime_concrete,15%orange_terracotta,10%yellow_glazed_terracotta,10%lime_terracotta
+
+END ROD NIVO (tamno, da end rodovi svijetle):
+//walls 30%black_concrete,20%obsidian,20%purple_concrete,15%purpur_block,15%end_stone_bricks
+
+DUGA (prvo //gmask !air, na kraju //gmask; -o = stani na sredinu tunela)
+
+== DUGA VODORAVNO (prstenovi, 3 bloka visine) ==
+//gen -r red_concrete ((floor(y/3))%7+7)%7==0
+//gen -r orange_concrete ((floor(y/3))%7+7)%7==1
+//gen -r yellow_concrete ((floor(y/3))%7+7)%7==2
+//gen -r lime_concrete ((floor(y/3))%7+7)%7==3
+//gen -r light_blue_concrete ((floor(y/3))%7+7)%7==4
+//gen -r blue_concrete ((floor(y/3))%7+7)%7==5
+//gen -r purple_concrete ((floor(y/3))%7+7)%7==6
+
+== DUGA USPRAVNO (trake niz zid) ==
+//gen -o red_concrete ((floor((atan2(z,x)+pi)/(2*pi)*14))%7+7)%7==0
+//gen -o orange_concrete ((floor((atan2(z,x)+pi)/(2*pi)*14))%7+7)%7==1
+//gen -o yellow_concrete ((floor((atan2(z,x)+pi)/(2*pi)*14))%7+7)%7==2
+//gen -o lime_concrete ((floor((atan2(z,x)+pi)/(2*pi)*14))%7+7)%7==3
+//gen -o light_blue_concrete ((floor((atan2(z,x)+pi)/(2*pi)*14))%7+7)%7==4
+//gen -o blue_concrete ((floor((atan2(z,x)+pi)/(2*pi)*14))%7+7)%7==5
+//gen -o purple_concrete ((floor((atan2(z,x)+pi)/(2*pi)*14))%7+7)%7==6
+
+== DUGA POD UGLOM (spirala ~45°) ==
+//gen -o red_concrete ((floor((y+(atan2(z,x)+pi)/(2*pi)*84)/3))%7+7)%7==0
+//gen -o orange_concrete ((floor((y+(atan2(z,x)+pi)/(2*pi)*84)/3))%7+7)%7==1
+//gen -o yellow_concrete ((floor((y+(atan2(z,x)+pi)/(2*pi)*84)/3))%7+7)%7==2
+//gen -o lime_concrete ((floor((y+(atan2(z,x)+pi)/(2*pi)*84)/3))%7+7)%7==3
+//gen -o light_blue_concrete ((floor((y+(atan2(z,x)+pi)/(2*pi)*84)/3))%7+7)%7==4
+//gen -o blue_concrete ((floor((y+(atan2(z,x)+pi)/(2*pi)*84)/3))%7+7)%7==5
+//gen -o purple_concrete ((floor((y+(atan2(z,x)+pi)/(2*pi)*84)/3))%7+7)%7==6
